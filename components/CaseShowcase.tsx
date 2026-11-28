@@ -168,7 +168,7 @@ export default function CaseShowcase({ slug, image }: Props) {
       className="case-showcase wrap"
       aria-label="System interface and operational studio showcase"
     >
-      <div className="case-showcase-grid">
+      <div className={`case-showcase-grid${slug === "simpul" ? " case-showcase-grid--solo" : ""}`}>
         {image && (
           <figure className="case-plate">
             <div className="sys-bar">
@@ -177,7 +177,9 @@ export default function CaseShowcase({ slug, image }: Props) {
                 <span>
                   {slug === "geekfix-erp"
                     ? "Physical operations · 26 branches"
-                    : "Bespoke catalogue · Hand-assembled"}
+                    : slug === "simpul"
+                      ? "Field records · House by house"
+                      : "Bespoke catalogue · Hand-assembled"}
                 </span>
               </div>
               <span className="case-plate-tag">Studio plate</span>
