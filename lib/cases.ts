@@ -225,6 +225,11 @@ export const cases: CaseStudy[] = [
     slug: "simpul",
     title: "Simpul",
     kind: "Community data platform",
+    image: {
+      src: "/work/simpul.jpg",
+      alt: "Monochrome top-down photograph of a folded paper village map with white pins on house plots, beside a smartphone, a pen and a clipboard of blank forms",
+      caption: "Every home on a map · records kept house by house",
+    },
     lead: "A local representative's office looks after thousands of households across several districts, plus the many residents who have moved away for work. Their records lived on paper forms, printed lists and volunteers' memories. Simpul puts every home on a map, links each household to family living elsewhere, and gives the office and its field teams one place to plan visits, handle requests for help and reach people. Built as a working prototype on generated sample data.",
     facts: [
       { value: "2", label: "communities in one record: at home and away" },
