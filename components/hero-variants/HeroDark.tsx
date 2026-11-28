@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { headline, intro } from "@/lib/content";
 import { HeroActions, HeroTitle } from "./shared";
 
@@ -13,7 +13,7 @@ const FEED = [
   { t: "09:50", ref: "PAY-0526", what: "Payroll run approved", where: "110 staff", v: "Posted" },
 ];
 
-export default function HeroDark() {
+export default function HeroDark({ children, after }: { children?: ReactNode; after?: ReactNode }) {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -55,7 +55,9 @@ export default function HeroDark() {
             ))}
           </ol>
         </div>
+        {children}
       </div>
+      {after}
     </section>
   );
 }

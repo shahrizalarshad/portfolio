@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import Hero from "../Hero";
 import HeroBeforeAfter from "./HeroBeforeAfter";
+import HeroCombined from "./HeroCombined";
 import HeroDark from "./HeroDark";
 import HeroProof from "./HeroProof";
 import HeroStatement from "./HeroStatement";
@@ -16,4 +17,5 @@ export const heroVariants: HeroVariant[] = [
   { id: "3", name: "Gelap", idea: "Blok hitam dengan suapan aktiviti 'live' yang bergerak.", Component: HeroDark },
   { id: "4", name: "Sebelum / Selepas", idea: "Mula dengan masalah klien, tunjuk kekacauan dan sistem serentak.", Component: HeroBeforeAfter },
   { id: "5", name: "Kerja dulu", idea: "Tiga projek sebenar terus kelihatan dalam hero.", Component: HeroWork },
+  { id: "6", name: "Gabungan", idea: "Hero gelap dengan jalur angka bukti, diikuti blok Sebelum / Selepas.", Component: HeroCombined },
 ];

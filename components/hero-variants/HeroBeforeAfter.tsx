@@ -13,6 +13,38 @@ const AFTER = [
   { k: "Invoices", v: "Sent to MyInvois automatically" },
 ];
 
+// Blok perbandingan, dikongsi dengan variasi gabungan.
+export function BeforeAfterCompare() {
+  return (
+    <div className="hv4-compare hv-fade">
+      <div className="hv4-col hv4-before">
+        <span className="hv4-label">Today</span>
+        {BEFORE.map((b) => (
+          <article key={b.src} className="hv4-slip">
+            <span className="hv4-src">{b.src}</span>
+            <p>{b.body}</p>
+          </article>
+        ))}
+      </div>
+      <div className="hv4-arrow" aria-hidden="true">
+        →
+      </div>
+      <div className="hv4-col hv4-after">
+        <span className="hv4-label">With one system</span>
+        <ul>
+          {AFTER.map((a) => (
+            <li key={a.k}>
+              <span>{a.k}</span>
+              <strong>{a.v}</strong>
+            </li>
+          ))}
+        </ul>
+        <span className="hv4-after-foot">Built for GeekFix · 26 branches</span>
+      </div>
+    </div>
+  );
+}
+
 export default function HeroBeforeAfter() {
   return (
     <section className="hv4 wrap" aria-labelledby="hero-heading">
@@ -27,32 +59,7 @@ export default function HeroBeforeAfter() {
         </div>
       </div>
 
-      <div className="hv4-compare hv-fade">
-        <div className="hv4-col hv4-before">
-          <span className="hv4-label">Today</span>
-          {BEFORE.map((b) => (
-            <article key={b.src} className="hv4-slip">
-              <span className="hv4-src">{b.src}</span>
-              <p>{b.body}</p>
-            </article>
-          ))}
-        </div>
-        <div className="hv4-arrow" aria-hidden="true">
-          →
-        </div>
-        <div className="hv4-col hv4-after">
-          <span className="hv4-label">With one system</span>
-          <ul>
-            {AFTER.map((a) => (
-              <li key={a.k}>
-                <span>{a.k}</span>
-                <strong>{a.v}</strong>
-              </li>
-            ))}
-          </ul>
-          <span className="hv4-after-foot">Built for GeekFix · 26 branches</span>
-        </div>
-      </div>
+      <BeforeAfterCompare />
     </section>
   );
 }
