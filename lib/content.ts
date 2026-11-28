@@ -67,6 +67,13 @@ export const projects: Project[] = [
       "Monochrome studio photograph of a handcrafted modular brick flower bouquet wrapped in matte architectural paper",
     meta: ["Phone-first", "EN & BM", "Live brand site"],
   },
+  {
+    title: "Simpul",
+    what: "Every home on a map, linked to family living away, with phone tools for field teams, for a local representative's office.",
+    kind: "Community data platform",
+    slug: "simpul",
+    meta: ["Map-first", "Works offline", "7 access roles"],
+  },
 ];
 
 export const services = [

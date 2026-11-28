@@ -221,4 +221,97 @@ export const cases: CaseStudy[] = [
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "Postgres", "Vercel"],
   },
+  {
+    slug: "simpul",
+    title: "Simpul",
+    kind: "Community data platform",
+    lead: "A local representative's office looks after thousands of households across several districts, plus the many residents who have moved away for work. Their records lived on paper forms, printed lists and volunteers' memories. Simpul puts every home on a map, links each household to family living elsewhere, and gives the office and its field teams one place to plan visits, handle requests for help and reach people. Built as a working prototype on generated sample data.",
+    facts: [
+      { value: "2", label: "communities in one record: at home and away" },
+      { value: "7", label: "access roles, office to street level" },
+      { value: "~10", label: "homes in the smallest access area" },
+      { value: "0", label: "personal details sent to the AI" },
+    ],
+    flow: [
+      {
+        step: "01",
+        title: "Records come in",
+        detail: "Paper forms are scanned with AI, spreadsheets are imported, and people living away register themselves.",
+        tags: ["AI form scan", "Spreadsheet import", "QR self-registration"],
+      },
+      {
+        step: "02",
+        title: "Every home on a map",
+        detail: "Each house holds its household members, and is linked to family members who live elsewhere.",
+        tags: ["House by house", "Family links", "Satellite & 3D terrain"],
+      },
+      {
+        step: "03",
+        title: "Field teams on their phones",
+        detail: "Volunteers plan home visits and record what they find, even without signal.",
+        tags: ["Offline first", "Visit lists", "Area-locked access"],
+      },
+      {
+        step: "04",
+        title: "The office acts on it",
+        detail: "Requests for help, community programmes and announcements, all tied back to the same homes.",
+        tags: ["Assistance cases", "WhatsApp & RSVP", "Reports"],
+      },
+    ],
+    does: [
+      {
+        area: "Residents",
+        items: [
+          "A map of every home, with household members, ages and needs in a side panel",
+          "Filters for homes not yet visited, with family away, or with young adults",
+          "Home visit lists for each volunteer, with the visit recorded on the spot",
+          "Requests for help logged as cases, assigned to a person and tracked to closure",
+        ],
+      },
+      {
+        area: "People living away",
+        items: [
+          "A public sign-up form with a QR code for each area, so people register themselves",
+          "A map of where they live now, and the home and family they are linked to back home",
+          "New sign-ups reviewed and approved by the office before they join the records",
+        ],
+      },
+      {
+        area: "Reaching people",
+        items: [
+          "Community programmes with invitations sent by distance, area or village",
+          "Announcements to WhatsApp groups with an RSVP link and clicks counted per group",
+          "Live river-level alerts from public data, with a ready-made emergency notice",
+          "Ask Simpul: plain-language questions answered from totals, never from personal records",
+        ],
+      },
+    ],
+    automates: [
+      "Reading handwritten household forms into records for staff to check",
+      "Limiting every page, search, map and export to the areas each person may see",
+      "Placing a new house in the field worker's own area when they add it",
+      "Syncing visits recorded offline once the phone is back online",
+      "Sending scheduled announcements and counting who clicked",
+      "Logging who changed or exported which record, and when",
+    ],
+    hard: [
+      {
+        title: "Access down to a single street",
+        body: "Seven roles, from the head of the office to a volunteer responsible for about ten homes. Every query is filtered on the server by the areas that account holds, so a volunteer can never see the next street's records.",
+      },
+      {
+        title: "Works where the signal does not",
+        body: "Many homes are in villages and plantations with patchy coverage. The field app installs on a phone, saves visits offline and syncs them later, checking each one is still inside the volunteer's area.",
+      },
+      {
+        title: "AI without handing over personal data",
+        body: "The question assistant only ever sees aggregated numbers. Form scanning, which does involve personal details, is switched off in the demo and needs a paid plan and a data-processing agreement before real use.",
+      },
+      {
+        title: "One person, two places",
+        body: "Someone who moved away is still part of a household back home. Each person has one record across both groups, so the office sees the full family, not two lists that disagree.",
+      },
+    ],
+    stack: ["Next.js", "TypeScript", "SQLite", "Drizzle", "MapLibre", "Fly.io"],
+  },
 ];
