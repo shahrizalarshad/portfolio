@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sebut harga</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/doc.css">
+</head>
+<body data-doc="quotation">
+<main class="sheet">
+<header class="head">
+  <img src="assets/logo.svg" alt="Shah.">
+  <address>
+    <b><span data-f="me.name" data-ph="Nama anda"></span></b><br>
+    <span data-f="me.address" data-ph="Alamat anda"></span><br>
+    <span data-f="me.email" data-ph="Emel anda"></span><br>
+    <span data-f="me.phone" data-ph="Telefon anda"></span>
+  </address>
+</header>
+
+<h1>Sebut harga</h1>
+
+<dl class="meta">
+  <div><dt>Disediakan untuk</dt><dd><span data-f="clientName" data-ph="Nama klien"></span><br><span data-f="clientCompany" data-ph="Syarikat"></span><br><span data-f="clientAddress" data-ph="Alamat klien"></span></dd></div>
+  <div><dt>Projek</dt><dd><span data-f="project" data-ph="Nama projek"></span></dd></div>
+  <div><dt>No. sebut harga</dt><dd><span data-f="quoteNo" data-ph="QUO-2026-001"></span></dd></div>
+  <div><dt>Tarikh</dt><dd><span data-f="quoteDate" data-ph="Tarikh"></span></dd></div>
+  <div><dt>Sah sehingga</dt><dd><span data-f="validUntil" data-ph="Tarikh"></span></dd></div>
+  <div><dt>Anggaran tempoh</dt><dd><span data-f="timeline" data-ph="cth. 6 minggu"></span></dd></div>
+</dl>
+
+<div class="items" data-items></div>
+
+<h2>Bayaran</h2>
+<div data-stages></div>
+
+<section class="keep">
+<h2>Terma</h2>
+<ol class="terms">
+  <li>Sebut harga ini merangkumi item yang disenaraikan di atas sahaja. Kerja tambahan disebut harga secara berasingan dan bermula selepas anda meluluskannya secara bertulis.</li>
+  <li>Kerja bermula selepas bayaran pertama serta kandungan atau akses yang diperlukan daripada anda diterima.</li>
+  <li>Sehingga <span data-f="revisions" data-ph="2"></span> pusingan semakan disertakan bagi setiap item.</li>
+  <li>Kecacatan pada kerja yang diserahkan dibaiki tanpa caj selama <span data-f="supportDays" data-ph="30"></span> hari selepas penyerahan.</li>
+  <li>Domain, pengehosan dan langganan pihak ketiga tidak termasuk kecuali disenaraikan di atas.</li>
+</ol>
+</section>
+
+<section class="keep">
+<h2>Persetujuan</h2>
+<p>Dengan menandatangani di bawah, anda menerima sebut harga ini dan termanya.</p>
+<div class="sign">
+  <div><div class="rule"></div><b><span data-f="clientName" data-ph="Nama klien"></span></b><br>Bagi pihak <span data-f="clientCompany" data-ph="Syarikat"></span><br>Tarikh:</div>
+  <div><div class="rule"></div><b><span data-f="me.name" data-ph="Nama anda"></span></b><br>Pembangun<br>Tarikh:</div>
+</div>
+</section>
+</main>
+<script src="assets/doc.js"></script>
+</body>
+</html>

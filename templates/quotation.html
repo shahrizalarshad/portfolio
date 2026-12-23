@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quotation</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/doc.css">
+</head>
+<body data-doc="quotation">
+<main class="sheet">
+<header class="head">
+  <img src="assets/logo.svg" alt="Shah.">
+  <address>
+    <b><span data-f="me.name" data-ph="Your name"></span></b><br>
+    <span data-f="me.address" data-ph="Your address"></span><br>
+    <span data-f="me.email" data-ph="Your email"></span><br>
+    <span data-f="me.phone" data-ph="Your phone"></span>
+  </address>
+</header>
+
+<h1>Quotation</h1>
+
+<dl class="meta">
+  <div><dt>Prepared for</dt><dd><span data-f="clientName" data-ph="Client name"></span><br><span data-f="clientCompany" data-ph="Company"></span><br><span data-f="clientAddress" data-ph="Client address"></span></dd></div>
+  <div><dt>Project</dt><dd><span data-f="project" data-ph="Project name"></span></dd></div>
+  <div><dt>Quotation no.</dt><dd><span data-f="quoteNo" data-ph="QUO-2026-001"></span></dd></div>
+  <div><dt>Date</dt><dd><span data-f="quoteDate" data-ph="Date"></span></dd></div>
+  <div><dt>Valid until</dt><dd><span data-f="validUntil" data-ph="Date"></span></dd></div>
+  <div><dt>Estimated time</dt><dd><span data-f="timeline" data-ph="e.g. 6 weeks"></span></dd></div>
+</dl>
+
+<div class="items" data-items></div>
+
+<h2>Payment</h2>
+<div data-stages></div>
+
+<section class="keep">
+<h2>Terms</h2>
+<ol class="terms">
+  <li>This quotation covers only the items listed above. Extra work is quoted separately and starts after you approve it in writing.</li>
+  <li>Work starts once the first payment and the content or access needed from you are received.</li>
+  <li>Up to <span data-f="revisions" data-ph="2"></span> rounds of revisions are included for each item.</li>
+  <li>Defects in the delivered work are fixed at no charge for <span data-f="supportDays" data-ph="30"></span> days after handover.</li>
+  <li>Domain, hosting and third-party subscriptions are not included unless listed above.</li>
+</ol>
+</section>
+
+<section class="keep">
+<h2>Acceptance</h2>
+<p>By signing below, you accept this quotation and its terms.</p>
+<div class="sign">
+  <div><div class="rule"></div><b><span data-f="clientName" data-ph="Client name"></span></b><br>For <span data-f="clientCompany" data-ph="Company"></span><br>Date:</div>
+  <div><div class="rule"></div><b><span data-f="me.name" data-ph="Your name"></span></b><br>Developer<br>Date:</div>
+</div>
+</section>
+</main>
+<script src="assets/doc.js"></script>
+</body>
+</html>

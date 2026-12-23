@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/doc.css">
+</head>
+<body data-doc="invoice">
+<main class="sheet">
+<header class="head">
+  <img src="assets/logo.svg" alt="Shah.">
+  <address>
+    <b><span data-f="me.name" data-ph="Your name"></span></b><br>
+    <span data-f="me.address" data-ph="Your address"></span><br>
+    <span data-f="me.email" data-ph="Your email"></span><br>
+    <span data-f="me.phone" data-ph="Your phone"></span>
+  </address>
+</header>
+
+<h1>Invoice</h1>
+
+<dl class="meta">
+  <div><dt>Billed to</dt><dd><span data-f="clientName" data-ph="Client name"></span><br><span data-f="clientCompany" data-ph="Company"></span><br><span data-f="clientAddress" data-ph="Client address"></span></dd></div>
+  <div><dt>Project</dt><dd><span data-f="project" data-ph="Project name"></span></dd></div>
+  <div><dt>Invoice no.</dt><dd><span data-f="invoiceNo" data-ph="INV-2026-001"></span></dd></div>
+  <div><dt>Date</dt><dd><span data-f="invoiceDate" data-ph="Date"></span></dd></div>
+  <div><dt>Due date</dt><dd><span data-f="dueDate" data-ph="Date"></span></dd></div>
+  <div><dt>Quotation no.</dt><dd><span data-f="quoteNo" data-ph="QUO-2026-001"></span></dd></div>
+</dl>
+
+<div class="items" data-items></div>
+
+<h2>Payment</h2>
+<div data-stages data-now="This invoice"></div>
+<dl class="totals"><div class="grand"><dt>Amount due</dt><dd data-o="due"></dd></div></dl>
+
+<section class="keep">
+<h2>How to pay</h2>
+<dl class="pay">
+  <div><dt>Bank</dt><dd><span data-f="me.bank" data-ph="Bank name"></span></dd></div>
+  <div><dt>Account name</dt><dd><span data-f="me.accountName" data-ph="Account name"></span></dd></div>
+  <div><dt>Account number</dt><dd><span data-f="me.accountNo" data-ph="Account number"></span></dd></div>
+</dl>
+<p class="note">Please use the invoice number as the payment reference and send the transfer slip after paying.</p>
+</section>
+</main>
+<script src="assets/doc.js"></script>
+</body>
+</html>

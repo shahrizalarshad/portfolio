@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invois</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/doc.css">
+</head>
+<body data-doc="invoice">
+<main class="sheet">
+<header class="head">
+  <img src="assets/logo.svg" alt="Shah.">
+  <address>
+    <b><span data-f="me.name" data-ph="Nama anda"></span></b><br>
+    <span data-f="me.address" data-ph="Alamat anda"></span><br>
+    <span data-f="me.email" data-ph="Emel anda"></span><br>
+    <span data-f="me.phone" data-ph="Telefon anda"></span>
+  </address>
+</header>
+
+<h1>Invois</h1>
+
+<dl class="meta">
+  <div><dt>Kepada</dt><dd><span data-f="clientName" data-ph="Nama klien"></span><br><span data-f="clientCompany" data-ph="Syarikat"></span><br><span data-f="clientAddress" data-ph="Alamat klien"></span></dd></div>
+  <div><dt>Projek</dt><dd><span data-f="project" data-ph="Nama projek"></span></dd></div>
+  <div><dt>No. invois</dt><dd><span data-f="invoiceNo" data-ph="INV-2026-001"></span></dd></div>
+  <div><dt>Tarikh</dt><dd><span data-f="invoiceDate" data-ph="Tarikh"></span></dd></div>
+  <div><dt>Tarikh akhir bayaran</dt><dd><span data-f="dueDate" data-ph="Tarikh"></span></dd></div>
+  <div><dt>No. sebut harga</dt><dd><span data-f="quoteNo" data-ph="QUO-2026-001"></span></dd></div>
+</dl>
+
+<div class="items" data-items></div>
+
+<h2>Bayaran</h2>
+<div data-stages data-now="Invois ini"></div>
+<dl class="totals"><div class="grand"><dt>Perlu dibayar</dt><dd data-o="due"></dd></div></dl>
+
+<section class="keep">
+<h2>Cara bayar</h2>
+<dl class="pay">
+  <div><dt>Bank</dt><dd><span data-f="me.bank" data-ph="Nama bank"></span></dd></div>
+  <div><dt>Nama akaun</dt><dd><span data-f="me.accountName" data-ph="Nama akaun"></span></dd></div>
+  <div><dt>Nombor akaun</dt><dd><span data-f="me.accountNo" data-ph="Nombor akaun"></span></dd></div>
+</dl>
+<p class="note">Sila gunakan nombor invois sebagai rujukan bayaran dan hantar slip pindahan selepas membayar.</p>
+</section>
+</main>
+<script src="assets/doc.js"></script>
+</body>
+</html>

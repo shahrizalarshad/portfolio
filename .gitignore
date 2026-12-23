@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# data klien untuk template dokumen (repo ni public)
+/templates/klien/
+/templates/*.json
+!/templates/contoh.json
+/templates/*.pdf

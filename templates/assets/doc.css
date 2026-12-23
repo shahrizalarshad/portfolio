@@ -1,0 +1,364 @@
+/* Gaya semua dokumen klien. Saiz A4, hitam putih, sama jenama dengan website. */
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-weight: 200 800;
+  src: url(bricolage-grotesque.woff2) format("woff2");
+}
+
+@page {
+  size: A4;
+  margin: 16mm 18mm 18mm;
+  @bottom-left {
+    content: "Shahrizal Arshad";
+    font: 8pt "Bricolage Grotesque Variable", sans-serif;
+    color: #6f6f6f;
+  }
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font: 8pt "Bricolage Grotesque Variable", sans-serif;
+    color: #6f6f6f;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #ececec;
+  color: #000;
+  font: 9.5pt/1.5 "Bricolage Grotesque Variable", system-ui, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+h1,
+h2,
+p,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+/* Bar alat, tak ikut dicetak */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.75rem 1.25rem;
+  background: #000;
+  color: #fff;
+  font-size: 0.875rem;
+}
+.bar a {
+  color: #a0a0a0;
+  text-decoration: none;
+}
+.bar a:hover,
+.bar a[aria-current] {
+  color: #fff;
+}
+.bar a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.bar .langs {
+  display: flex;
+  gap: 0.75rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid #6f6f6f;
+}
+.bar .status {
+  margin-left: auto;
+  color: #a0a0a0;
+}
+.bar button,
+.bar select {
+  font: inherit;
+  color: #fff;
+  background: #000;
+  border: 1px solid #6f6f6f;
+  border-radius: 99px;
+  padding: 0.3rem 0.85rem;
+  cursor: pointer;
+}
+.bar button:hover {
+  border-color: #fff;
+}
+.bar button.main {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+.bar :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 2rem auto;
+  padding: 16mm 18mm;
+  background: #fff;
+}
+
+/* Kepala surat */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.head img {
+  height: 9mm;
+}
+.head address {
+  font-style: normal;
+  text-align: right;
+  font-size: 8.5pt;
+  line-height: 1.45;
+}
+.head address b {
+  font-weight: 600;
+}
+h1 {
+  margin: 9mm 0 6mm;
+  font-size: 34pt;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+h2 {
+  margin: 6mm 0 1.5mm;
+  font-size: 11.5pt;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  break-after: avoid;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: 1.5fr 1.5fr 1fr;
+  gap: 5mm 8mm;
+  padding-top: 4mm;
+  border-top: 1.5px solid #000;
+}
+dt {
+  color: #6f6f6f;
+  font-size: 8.5pt;
+}
+.meta dd {
+  font-weight: 500;
+}
+
+/* Ruang yang boleh ditaip */
+[data-f],
+[data-c] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[contenteditable] {
+  outline: 0;
+  border-radius: 2px;
+}
+[contenteditable]:empty::before {
+  content: "[" attr(data-ph) "]";
+  color: #6f6f6f;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.items {
+  margin-top: 6mm;
+}
+.items.tight {
+  margin-top: 3mm;
+}
+th {
+  padding: 0 0 2mm;
+  border-bottom: 1.5px solid #000;
+  text-align: left;
+  font-size: 8.5pt;
+  font-weight: 500;
+}
+td {
+  padding: 1.9mm 0;
+  border-bottom: 1px solid #e4e4e4;
+  vertical-align: top;
+}
+tr {
+  break-inside: avoid;
+}
+th + th,
+td + td {
+  padding-left: 5mm;
+}
+.n {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.item-title {
+  display: block;
+  font-weight: 600;
+}
+.item-detail {
+  display: block;
+  color: #555;
+}
+tr.now td {
+  font-weight: 700;
+  border-bottom-color: #000;
+}
+tr.now td:first-child::after {
+  content: attr(data-now);
+  margin-left: 0.75em;
+  padding: 0.1em 0.6em;
+  background: #000;
+  color: #fff;
+  font-size: 7.5pt;
+  font-weight: 500;
+}
+
+.totals {
+  width: 80mm;
+  margin: 4mm 0 0 auto;
+  break-inside: avoid;
+}
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  padding: 1mm 4mm;
+}
+.totals dd {
+  font-variant-numeric: tabular-nums;
+}
+.totals dt {
+  color: inherit;
+  font-size: inherit;
+}
+.totals .grand {
+  margin-top: 2mm;
+  padding-block: 3mm;
+  background: #000;
+  color: #fff;
+  font-size: 12pt;
+  font-weight: 600;
+}
+
+.terms {
+  padding-left: 1.4em;
+}
+.terms li {
+  padding-left: 0.3em;
+  margin-bottom: 1.2mm;
+}
+.clause p {
+  margin-bottom: 1.6mm;
+  padding-left: 9mm;
+  text-indent: -9mm;
+  orphans: 2;
+  widows: 2;
+}
+.clause p > i {
+  display: inline-block;
+  width: 9mm;
+  text-indent: 0;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: #6f6f6f;
+}
+.pay {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3mm 8mm;
+}
+.keep {
+  break-inside: avoid;
+}
+.sign {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14mm;
+  margin-top: 5mm;
+  break-inside: avoid;
+}
+.sign .rule {
+  height: 15mm;
+  margin-bottom: 2mm;
+  border-bottom: 1px solid #000;
+}
+.note {
+  margin-top: 7mm;
+  color: #6f6f6f;
+  font-size: 8.5pt;
+}
+
+@media screen {
+  [contenteditable]:empty::before {
+    background: #fff3c4;
+    color: #5c4a00;
+  }
+  [contenteditable]:hover {
+    background: #f1f1f1;
+  }
+  [contenteditable]:focus {
+    background: #f1f1f1;
+    box-shadow: 0 0 0 2px #000;
+  }
+  .grand [contenteditable]:is(:hover, :focus) {
+    background: #333;
+  }
+  .rowtools {
+    position: absolute;
+    right: -11mm;
+    top: 2mm;
+  }
+  tr {
+    position: relative;
+  }
+  .rowtools button {
+    width: 7mm;
+    height: 7mm;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: #6f6f6f;
+    cursor: pointer;
+  }
+  .add {
+    margin-top: 2mm;
+    padding: 1mm 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 8.5pt;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+}
+
+@media print {
+  body {
+    background: none;
+  }
+  .bar,
+  .rowtools,
+  .add,
+  .zero {
+    display: none !important;
+  }
+  .sheet {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+}
