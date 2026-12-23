@@ -1,0 +1,26 @@
+{
+  "clientName": "Contoh Klien",
+  "clientCompany": "Syarikat Contoh Sdn. Bhd.",
+  "clientAddress": "12 Jalan Contoh, 46000 Petaling Jaya",
+  "clientReg": "000000-X",
+  "project": "Stock and order system",
+  "timeline": "6 weeks",
+  "quoteNo": "QUO-2026-001",
+  "contractNo": "AGR-2026-001",
+  "invoiceNo": "INV-2026-001",
+  "receiptNo": "RCP-2026-001",
+  "startDate": "4 January 2027",
+  "handoverDate": "15 February 2027",
+  "method": "Bank transfer",
+  "reference": "CONTOH-123",
+  "items": [
+    { "title": "Stock module", "detail": "Stock in, stock out and low-stock alerts", "qty": "1", "price": "3,500.00" },
+    { "title": "Order module", "detail": "Orders, payment status and receipts", "qty": "1", "price": "2,800.55" },
+    { "title": "Staff training", "detail": "Two-hour session, online", "qty": "2", "price": "250.00" }
+  ],
+  "stages": [
+    { "name": "Deposit", "when": "Before work starts", "pct": "50" },
+    { "name": "Final payment", "when": "On handover", "pct": "50" }
+  ],
+  "stage": 0
+}

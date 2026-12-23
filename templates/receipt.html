@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/doc.css">
+</head>
+<body data-doc="receipt">
+<main class="sheet">
+<header class="head">
+  <img src="assets/logo.svg" alt="Shah.">
+  <address>
+    <b><span data-f="me.name" data-ph="Your name"></span></b><br>
+    <span data-f="me.address" data-ph="Your address"></span><br>
+    <span data-f="me.email" data-ph="Your email"></span><br>
+    <span data-f="me.phone" data-ph="Your phone"></span>
+  </address>
+</header>
+
+<h1>Receipt</h1>
+
+<dl class="meta">
+  <div><dt>Received from</dt><dd><span data-f="clientName" data-ph="Client name"></span><br><span data-f="clientCompany" data-ph="Company"></span><br><span data-f="clientAddress" data-ph="Client address"></span></dd></div>
+  <div><dt>Project</dt><dd><span data-f="project" data-ph="Project name"></span></dd></div>
+  <div><dt>Receipt no.</dt><dd><span data-f="receiptNo" data-ph="RCP-2026-001"></span></dd></div>
+  <div><dt>Date received</dt><dd><span data-f="receiptDate" data-ph="Date"></span></dd></div>
+  <div><dt>Payment method</dt><dd><span data-f="method" data-ph="e.g. Bank transfer"></span><br><span data-f="reference" data-ph="Bank reference"></span></dd></div>
+  <div><dt>Invoice no.</dt><dd><span data-f="invoiceNo" data-ph="INV-2026-001"></span></dd></div>
+</dl>
+
+<div class="items" data-items></div>
+
+<h2>Payment</h2>
+<div data-stages data-now="Received"></div>
+<dl class="totals">
+  <div class="grand"><dt>Amount received</dt><dd data-o="due"></dd></div>
+  <div><dt>Balance after this payment</dt><dd data-o="balance"></dd></div>
+</dl>
+
+<p class="note">Thank you. This receipt is computer generated and needs no signature.</p>
+</main>
+<script src="assets/doc.js"></script>
+</body>
+</html>

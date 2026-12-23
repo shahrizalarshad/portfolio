@@ -15,6 +15,10 @@ All text, client logos, and case studies live in two files:
 - `lib/content.ts` — site info, headline, clients, projects, services, and about copy
 - `lib/cases.ts` — full case studies rendered at `/work/[slug]`
 
+## Client Documents
+
+Branded quotation, contract, invoice and receipt templates live in [`templates/`](templates/README.md). They are not part of the website build.
+
 ## Environment Variables
 
 | Variable | Purpose |
