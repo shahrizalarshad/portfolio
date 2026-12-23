@@ -5,6 +5,54 @@
   const PROFILE = "shah-docs-profile";
   const type = document.body.dataset.doc;
 
+  const lang = document.documentElement.lang === "ms" ? "ms" : "en";
+  const suffix = { en: "", ms: "-bm" };
+
+  // Teks yang dibina oleh skrip ini. Teks lain ada dalam fail .html masing-masing.
+  const TEXT = {
+    en: {
+      description: "Description", qty: "Qty", unit: "Unit price (RM)", amount: "Amount (RM)",
+      item: "Item", detail: "What is included",
+      subtotal: "Subtotal", discount: "Discount (RM)", total: "Total",
+      payment: "Payment", when: "When", share: "Share",
+      paymentName: "Payment name", whenDue: "When it is due",
+    },
+    ms: {
+      description: "Keterangan", qty: "Kuantiti", unit: "Harga seunit (RM)", amount: "Amaun (RM)",
+      item: "Item", detail: "Apa yang termasuk",
+      subtotal: "Jumlah kecil", discount: "Diskaun (RM)", total: "Jumlah",
+      payment: "Bayaran", when: "Bila", share: "Bahagian",
+      paymentName: "Nama bayaran", whenDue: "Bila perlu dibayar",
+    },
+  };
+  const t = TEXT[lang];
+
+  // Pasangan EN / BM untuk nilai asal dan nama bulan. Ayat yang ditaip sendiri tak diterjemah.
+  const PAIRS = [
+    ["Deposit", "Deposit"],
+    ["Final payment", "Bayaran akhir"],
+    ["Before work starts", "Sebelum kerja bermula"],
+    ["On handover", "Semasa penyerahan"],
+  ];
+  const MONTHS = [
+    ["January", "Januari"], ["February", "Februari"], ["March", "Mac"], ["May", "Mei"], ["June", "Jun"],
+    ["July", "Julai"], ["August", "Ogos"], ["October", "Oktober"], ["December", "Disember"],
+  ];
+  const DATE_KEYS = [
+    "quoteDate", "validUntil", "contractDate", "startDate", "handoverDate", "invoiceDate", "dueDate", "receiptDate",
+  ];
+  const [from, to] = lang === "ms" ? [0, 1] : [1, 0];
+  function localise(d) {
+    for (const key of DATE_KEYS) {
+      if (!d[key]) continue;
+      for (const m of MONTHS) d[key] = d[key].replace(new RegExp(`\\b${m[from]}\\b`, "g"), m[to]);
+    }
+    for (const s of d.stages) {
+      for (const key of ["name", "when"]) s[key] = PAIRS.find((x) => x[from] === s[key])?.[to] ?? s[key];
+    }
+    return d;
+  }
+
   const DOCS = [
     ["quotation", "Quotation"],
     ["contract", "Kontrak"],
@@ -60,8 +108,8 @@
     }
   };
 
-  const fresh = () => ({ ...structuredClone(DEFAULTS), ...dates });
-  let data = { ...fresh(), ...read(DRAFT) };
+  const fresh = () => localise({ ...structuredClone(DEFAULTS), ...dates });
+  let data = localise({ ...fresh(), ...read(DRAFT) });
   let profile = { ...PROFILE_DEFAULTS, ...read(PROFILE) };
 
   const get = (key) => (key.startsWith("me.") ? profile[key] : data[key]) ?? "";
@@ -143,13 +191,13 @@
       },
     });
   const thead = (...cols) =>
-    el("thead", {}, el("tr", {}, ...cols.map(([t, n]) => el("th", { textContent: t, className: n ? "n" : "" }))));
+    el("thead", {}, el("tr", {}, ...cols.map(([label, n]) => el("th", { textContent: label, className: n ? "n" : "" }))));
   const td = (cls, ...kids) => el("td", { className: cls }, ...kids);
 
   function renderItems(root) {
     const rows = data.items.map((_, i) =>
       el("tr", {},
-        td("", cell("items", i, "title", "Item"), " ", cell("items", i, "detail", "What is included")),
+        td("", cell("items", i, "title", t.item), " ", cell("items", i, "detail", t.detail)),
         td("n", cell("items", i, "qty", "0")),
         td("n", cell("items", i, "price", "0.00")),
         td("n", el("span", { className: "line" }), removeButton("items", i)),
@@ -175,14 +223,14 @@
     };
     root.replaceChildren(
       el("table", {},
-        thead(["Description"], ["Qty", 1], ["Unit price (RM)", 1], ["Amount (RM)", 1]),
+        thead([t.description], [t.qty, 1], [t.unit, 1], [t.amount, 1]),
         el("tbody", {}, ...rows)),
       addButton("items", "Tambah item", () => ({ title: "", detail: "", qty: "1", price: "" })),
       el("dl", { className: "totals" },
-        line("Subtotal", out("subtotal"), "sub"),
-        line("Discount (RM)", field("discount", "0"), "disc"),
+        line(t.subtotal, out("subtotal"), "sub"),
+        line(t.discount, field("discount", "0"), "disc"),
         line(["SST (", field("sst", "0"), "%)"], out("tax"), "tax"),
-        line("Total", out("total"), "grand")),
+        line(t.total, out("total"), "grand")),
     );
   }
 
@@ -190,12 +238,12 @@
     const tag = root.dataset.now;
     root.replaceChildren(
       el("table", {},
-        thead(["Payment"], ["When"], ["Share", 1], ["Amount (RM)", 1]),
+        thead([t.payment], [t.when], [t.share, 1], [t.amount, 1]),
         el("tbody", {}, ...data.stages.map((_, i) => {
-          const first = td("", cell("stages", i, "name", "Payment name"));
+          const first = td("", cell("stages", i, "name", t.paymentName));
           if (tag) first.dataset.now = tag;
           return el("tr", {}, first,
-            td("", cell("stages", i, "when", "When it is due")),
+            td("", cell("stages", i, "when", t.whenDue)),
             td("n", cell("stages", i, "pct", "0"), "%"),
             td("n", el("span", { className: "part" }), removeButton("stages", i)));
         }))),
@@ -205,7 +253,7 @@
 
   function renderBar() {
     const nav = DOCS.map(([id, label]) => {
-      const a = el("a", { href: `${id}.html`, textContent: label });
+      const a = el("a", { href: `${id}${suffix[lang]}.html`, textContent: label });
       if (id === type) a.setAttribute("aria-current", "page");
       return a;
     });
@@ -221,7 +269,12 @@
       }
     };
     const button = (textContent, onclick, className = "") => el("button", { type: "button", textContent, onclick, className });
-    const kids = [...nav];
+    const langs = [["en", "EN"], ["ms", "BM"]].map(([id, label]) => {
+      const a = el("a", { href: `${type}${suffix[id]}.html`, textContent: label });
+      if (id === lang) a.setAttribute("aria-current", "true");
+      return a;
+    });
+    const kids = [...nav, el("span", { className: "langs" }, ...langs)];
     if ($("[data-stages][data-now]")) {
       const pick = el("select", { id: "stage" });
       pick.setAttribute("aria-label", "Bayaran untuk dokumen ini");
@@ -288,7 +341,7 @@
       } else if (k === "stage") next.stage = Math.max(0, Number(v) || 0);
       else next[k] = String(v);
     }
-    data = next;
+    data = localise(next);
     persist();
     render();
   }

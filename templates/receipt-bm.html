@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resit</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/doc.css">
+</head>
+<body data-doc="receipt">
+<main class="sheet">
+<header class="head">
+  <img src="assets/logo.svg" alt="Shah.">
+  <address>
+    <b><span data-f="me.name" data-ph="Nama anda"></span></b><br>
+    <span data-f="me.address" data-ph="Alamat anda"></span><br>
+    <span data-f="me.email" data-ph="Emel anda"></span><br>
+    <span data-f="me.phone" data-ph="Telefon anda"></span>
+  </address>
+</header>
+
+<h1>Resit</h1>
+
+<dl class="meta">
+  <div><dt>Diterima daripada</dt><dd><span data-f="clientName" data-ph="Nama klien"></span><br><span data-f="clientCompany" data-ph="Syarikat"></span><br><span data-f="clientAddress" data-ph="Alamat klien"></span></dd></div>
+  <div><dt>Projek</dt><dd><span data-f="project" data-ph="Nama projek"></span></dd></div>
+  <div><dt>No. resit</dt><dd><span data-f="receiptNo" data-ph="RCP-2026-001"></span></dd></div>
+  <div><dt>Tarikh terima</dt><dd><span data-f="receiptDate" data-ph="Tarikh"></span></dd></div>
+  <div><dt>Kaedah bayaran</dt><dd><span data-f="method" data-ph="cth. Pindahan bank"></span><br><span data-f="reference" data-ph="Rujukan bank"></span></dd></div>
+  <div><dt>No. invois</dt><dd><span data-f="invoiceNo" data-ph="INV-2026-001"></span></dd></div>
+</dl>
+
+<div class="items" data-items></div>
+
+<h2>Bayaran</h2>
+<div data-stages data-now="Diterima"></div>
+<dl class="totals">
+  <div class="grand"><dt>Jumlah diterima</dt><dd data-o="due"></dd></div>
+  <div><dt>Baki selepas bayaran ini</dt><dd data-o="balance"></dd></div>
+</dl>
+
+<p class="note">Terima kasih. Resit ini dijana komputer dan tidak memerlukan tandatangan.</p>
+</main>
+<script src="assets/doc.js"></script>
+</body>
+</html>
