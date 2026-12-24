@@ -1,11 +1,12 @@
-import Cube from "./Cube";
+import Mark from "./Mark";
+import { site } from "@/lib/content";
 
-// Tanda nama: "Shahr" dengan kiub. Warna ikut teks sekeliling.
+// Tanda nama: ikon dua separuh, kemudian nama. Warna ikut teks sekeliling.
 export default function Wordmark() {
   return (
     <span className="wordmark">
-      Shahr
-      <Cube />
+      <Mark />
+      {site.name}
     </span>
   );
 }

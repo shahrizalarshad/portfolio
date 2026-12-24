@@ -2,7 +2,7 @@
 export const dynamic = "force-static";
 
 import { ImageResponse } from "next/og";
-import { cube } from "@/components/Cube";
+import { mark } from "@/components/Mark";
 import { intro, site } from "@/lib/content";
 
 export const alt = `${site.name} — Systems, websites and landing pages`;
@@ -34,11 +34,11 @@ export default function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "flex-end", fontSize: 42, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1 }}>
-            <span>Shahr</span>
-            <svg width="16" height="18" viewBox={`0 0 ${cube.width} ${cube.height}`} style={{ marginLeft: 3, marginBottom: 4 }}>
-              <path fill="#0a0a0a" d={cube.top} />
-              <path fill="#0a0a0a" d={cube.sides} />
+            <svg width="25" height="28" viewBox={`0 0 ${mark.width} ${mark.height}`} style={{ marginRight: 5, marginBottom: 5 }}>
+              <path fill="#0a0a0a" d={mark.top} />
+              <path fill="#0a0a0a" d={mark.bottom} />
             </svg>
+            <span>{site.name}</span>
           </div>
           <div style={{ fontSize: 22, color: "#5f5f5f" }}>{site.location}</div>
         </div>

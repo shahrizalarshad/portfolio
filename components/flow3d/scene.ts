@@ -22,13 +22,13 @@ import { FPS, adaptive, breathe, clamp, lerp, loadModel, sharpen, smooth, studio
 
 // Satu canvas untuk semua selepas hero. Objek duduk tepat di tempat gambar pegun masing-masing
 // dan bergerak bersama halaman. Kiub kuning yang sama terbang dari satu objek ke objek seterusnya:
-// bateri telefon, tengah bunga, pin peta, kiub kecil di bucu, teras blok, akhir sekali kiub pada "Shahr"
+// bateri telefon, tengah bunga, pin peta, kiub kecil di bucu, teras blok, akhir sekali separuh atas ikon Satublok
 
 export type FlowTargets = {
   items: { name: string; art: HTMLElement }[];
   footer: HTMLElement;
   block: HTMLElement;
-  cube: SVGElement;
+  half: SVGElement;
 };
 
 export type FlowScene = {
@@ -136,16 +136,29 @@ export async function createFlowScene(
     emissiveIntensity: 0.3,
     roughness: 0.32,
   });
-  // Bila mendarat, hanya muka atas kekal kuning dan muka lain bertukar putih, sama macam logo.
-  const sideMaterial = coreMaterial.clone();
-  const core = new Mesh(new RoundedBoxGeometry(1, 1, 1, 4, 0.055), [
-    sideMaterial,
-    sideMaterial,
-    coreMaterial,
-    sideMaterial,
-    sideMaterial,
-    sideMaterial,
-  ]);
+  // Bila mendarat, kiub leper dan dipotong ikut bentuk separuh atas ikon: hujung kiri bulat, kanan petak.
+  const cut = { value: 0 };
+  coreMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.cut = cut;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vFace;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFace = position.xy;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vFace;\nuniform float cut;")
+      .replace(
+        "#include <clipping_planes_fragment>",
+        `#include <clipping_planes_fragment>
+        if (cut > 0.0) {
+          vec2 face = vec2(vFace.x * ${HALF.toFixed(4)}, abs(vFace.y));
+          float tall = mix(0.51, ${FLAT.toFixed(4)}, cut);
+          float wide = tall * ${HALF.toFixed(4)};
+          vec2 bend = vec2(-wide, tall) + vec2(tall, -tall) * cut;
+          if (abs(face.x) > wide || face.y > tall) discard;
+          if (face.x < bend.x && face.y > bend.y && distance(face, bend) > tall * cut) discard;
+        }`,
+      );
+  };
+  const core = new Mesh(new RoundedBoxGeometry(1, 1, 1, 4, ROUND), coreMaterial);
   core.castShadow = true;
   scene.add(core);
   // Cahaya teras yang bocor dari celah blok penutup.
@@ -195,7 +208,6 @@ export async function createFlowScene(
   const now = pose();
   const turn = new Quaternion();
   const axis = new Vector3(0.4, 1, 0.2).normalize();
-  const sight = new Vector3();
 
   const fly = (to: Pose, t: number, arc = 0) => {
     const u = smooth(t);
@@ -282,12 +294,11 @@ export async function createFlowScene(
     fly(rest, (height * 0.16 - lastY) / (height * 0.4), 0.8);
     fly(poses[works.length], (near - 0.25) / 0.7, 1);
 
-    // Kiub logo dilihat tepat dari bucu, jadi pusingan dikira dari arah kamera ke tempat ia mendarat.
-    const d = targets.cube.getBoundingClientRect();
+    // Selari dengan skrin dan leper, jadi bentuknya sama tepat dengan ikon SVG. Dibesarkan sedikit
+    // supaya bucu bulat kiub jatuh di luar potongan.
+    const d = targets.half.getBoundingClientRect();
     world(sign.p, d.left - c.left + d.width / 2, d.top - c.top + d.height / 2);
-    sight.copy(camera.position).sub(sign.p).normalize();
-    sign.q.setFromUnitVectors(FRONT, sight).multiply(CORNER);
-    sign.s.setScalar(d.height * k * Math.sqrt(3 / 8));
+    sign.s.set(d.width, d.height, d.height * 0.02).multiplyScalar((k * 0.5) / FLAT);
     const land = (q - 0.64) / 0.3;
     fly(sign, land, 1.4);
     const landed = land >= 1;
@@ -301,11 +312,9 @@ export async function createFlowScene(
     const flat = smooth((land - 0.45) / 0.5);
     coreMaterial.color.copy(YELLOW).multiplyScalar(1 - flat);
     coreMaterial.emissive.copy(EMBER).lerp(YELLOW, flat);
-    coreMaterial.emissiveIntensity = lerp(coreMaterial.emissiveIntensity, 1, flat);
-    sideMaterial.color.copy(coreMaterial.color);
-    sideMaterial.emissive.copy(EMBER).lerp(WHITE, flat);
-    sideMaterial.emissiveIntensity = coreMaterial.emissiveIntensity * (1 + flat * 2); // tone mapping gelapkan putih
-    coreMaterial.envMapIntensity = sideMaterial.envMapIntensity = 1 - flat;
+    coreMaterial.emissiveIntensity = lerp(coreMaterial.emissiveIntensity, 1.35, flat);
+    coreMaterial.envMapIntensity = 1 - flat;
+    cut.value = smooth((land - 0.7) / 0.28);
 
     glow.intensity = 26 * smooth((near - 0.3) / 0.5) * (1 - shrink) * (size / height) ** 2;
     key.target.position.copy(nearest.group.position);
@@ -362,7 +371,6 @@ export async function createFlowScene(
       });
       core.geometry.dispose();
       coreMaterial.dispose();
-      sideMaterial.dispose();
       bright.dispose();
       dark.dispose();
       renderer.dispose();
@@ -373,9 +381,6 @@ export async function createFlowScene(
 const LIGHT = new Vector3(-6, 11, 9);
 const YELLOW = new Color("#ffe23d");
 const EMBER = new Color("#ffd21a");
-const WHITE = new Color("#ffffff");
-const FRONT = new Vector3(0, 0, 1);
-// Pandangan isometrik: tiga muka kiub sama besar.
-const CORNER = new Quaternion()
-  .setFromAxisAngle(new Vector3(1, 0, 0), Math.atan(Math.SQRT1_2))
-  .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 4));
+const HALF = 600 / 320; // nisbah separuh atas ikon
+const ROUND = 0.055; // jejari bucu kiub
+const FLAT = 0.5 - ROUND;
