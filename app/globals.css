@@ -113,16 +113,22 @@ button:focus-visible {
   letter-spacing: -0.04em;
   line-height: 1;
 }
-.cube {
-  display: inline-block;
+.mark {
   flex: none;
-  width: 0.330em;
-  height: 0.372em;
-  margin: 0 0 -0.011em 0.055em;
+  width: 0.591em;
+  height: 0.66em;
+  margin-right: 0.14em;
   fill: currentColor;
 }
-.cube-top {
-  fill: var(--cube-top, currentColor);
+.mark-top {
+  fill: var(--mark-top, currentColor);
+}
+/* Saiz kecil: jurang dilebarkan supaya dua separuh tak nampak bercantum. */
+.wordmark .mark {
+  overflow: visible;
+}
+.wordmark .mark-top {
+  transform: translateY(-36px);
 }
 
 /* Nav */
@@ -1414,7 +1420,7 @@ button:focus-visible {
   color: var(--white);
 }
 .contact {
-  --cube-top: var(--marker);
+  --mark-top: var(--marker);
 }
 
 /* Penutup laman utama */
@@ -1463,13 +1469,12 @@ button:focus-visible {
 .outro-name {
   display: inline-flex;
   align-items: baseline;
-  margin-left: -0.05em;
-  font-size: clamp(7rem, min(25vw, 40vh), 24rem);
+  font-size: clamp(3.25rem, min(18.4vw, 40vh), 20rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 0.78;
 }
-.flow[data-live]:not([data-landed]) .outro-name .cube {
+.flow[data-live]:not([data-landed]) .outro-name .mark-top {
   opacity: 0;
 }
 .outro-meta {

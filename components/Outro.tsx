@@ -1,8 +1,8 @@
 import { contactHref, site } from "@/lib/content";
 import CopyEmailButton from "./CopyEmailButton";
-import Cube from "./Cube";
+import Mark from "./Mark";
 
-// Penutup laman utama. Kepingan 3D berkumpul semula, kemudian mengecut jadi kiub pada "Shahr"
+// Penutup laman utama. Kepingan 3D berkumpul semula, kemudian teras kuningnya jadi separuh atas ikon
 export default function Outro() {
   return (
     <footer className="contact outro" id="contact" data-outro>
@@ -19,8 +19,8 @@ export default function Outro() {
         <div className="outro-block" data-block aria-hidden="true" />
         <div className="outro-sign">
           <span className="outro-name" aria-hidden="true">
-            Shahr
-            <Cube />
+            <Mark />
+            {site.name}
           </span>
           <span className="outro-meta">
             {site.name} by {site.owner}, {site.location}
