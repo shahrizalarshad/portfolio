@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 const FEED = [
   { t: "09:41", ref: "JOB-1042", what: "iPhone 15 OLED replacement", where: "Petaling Jaya", v: "RM 680" },
   { t: "09:42", ref: "TRF-0319", what: "Stock transfer HQ → Subang", where: "12 units", v: "Synced" },
-  { t: "09:44", ref: "INV-1042", what: "E-invoice submitted", where: "MyInvois", v: "Valid" },
+  { t: "09:44", ref: "INV-1042", what: "E-invoice prepared", where: "MyInvois", v: "Ready" },
   { t: "09:47", ref: "JOB-1043", what: "Galaxy S24 battery", where: "Subang", v: "RM 240" },
   { t: "09:50", ref: "PAY-0526", what: "Payroll run approved", where: "110 staff", v: "Posted" },
 ];
@@ -21,12 +21,12 @@ export default function HeroFeed() {
   }, []);
 
   return (
-    <div className="hero-dark-feed hero-fade" aria-label="Example activity from a live system">
+    <div className="hero-dark-feed hero-fade" aria-label="Sample activity from an ERP system">
       <div className="hero-dark-feed-head">
         <span>
-          <i className="hero-dark-dot" aria-hidden="true" /> Live · 26 branches
+          <i className="hero-dark-dot" aria-hidden="true" /> ERP activity
         </span>
-        <span>Today</span>
+        <span>Sample data</span>
       </div>
       <ol>
         {FEED.map((f, i) => (

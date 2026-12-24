@@ -48,6 +48,7 @@ export default function Clients() {
               ) : (
                 <span className="client-name">{c.name}</span>
               )}
+              {c.note && <span className="client-note">{c.note}</span>}
             </div>
           </li>
         ))}

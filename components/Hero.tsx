@@ -15,7 +15,7 @@ const PROOF = [
 const AFTER = [
   { k: "Stock", v: "Live across 26 branches" },
   { k: "Payroll", v: "Every payslip in one run" },
-  { k: "Invoices", v: "Sent to MyInvois automatically" },
+  { k: "Invoices", v: "Ready for MyInvois" },
 ];
 
 export default function Hero() {
