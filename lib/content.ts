@@ -1,8 +1,8 @@
 // Semua teks website ada dalam fail ni. Tukar kat sini je, tak payah sentuh component.
 
 export const site = {
-  name: "Satublok",
-  // Orang di belakang Satublok. Ditunjuk sebagai "by ..." selagi kerja solo.
+  name: "Shahr Studio",
+  // Orang di belakang studio. Ditunjuk sebagai "by ..." selagi kerja solo.
   owner: "Shahrizal Arshad",
   // Email sebenar dibaca dari environment variable NEXT_PUBLIC_CONTACT_EMAIL (set kat Vercel).
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@example.com",

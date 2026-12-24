@@ -1,4 +1,4 @@
-// Ikon Satublok: dua separuh yang bercantum jadi huruf S. Separuh atas boleh lain warna (--mark-top),
+// Ikon Shahr Studio: dua separuh yang bercantum jadi huruf S. Separuh atas boleh lain warna (--mark-top),
 // separuh bawah sentiasa ikut warna teks. Bentuk yang sama ada dalam templates/assets/logo*.svg.
 export const mark = {
   width: 600,

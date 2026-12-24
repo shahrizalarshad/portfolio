@@ -1,6 +1,6 @@
-# Satublok
+# Shahr Studio
 
-Website of **Satublok**, run by Shahrizal Arshad: ERP systems, websites, and landing pages for small businesses.
+Website of **Shahr Studio**, run by Shahrizal Arshad: ERP systems, websites, and landing pages for small businesses.
 
 ## Stack
 
