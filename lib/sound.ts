@@ -16,6 +16,7 @@ const LAYERS = ["pulse", "drums", "theme"] as const;
 const MOODS = {
   drive: { pulse: 0.5, drums: 0.6, theme: 0 },
   hero: { pulse: 0.4, drums: 0.62, theme: 0.44 },
+  closing: { pulse: 0.36, drums: 0, theme: 0.34 },
   calm: { pulse: 0.34, drums: 0, theme: 0 },
 };
 const TILE_STEPS = [0, 3, 7, 12, 15]; // naik ikut kord D minor
@@ -136,8 +137,8 @@ export function play(sound: Sound, step = 0) {
     catchUp(); // bar pertama bermula tepat pada hentakan
   } else if (!run.landed) {
     run.landed = true;
-    fadeBed(run, 0.06);
-    voice("finale", 0.95);
+    fadeBed(run, 0.45); // lagu larut ke dalam penutup
+    voice("finale", 0.8);
   }
 }
 

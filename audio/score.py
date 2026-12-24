@@ -240,26 +240,20 @@ def whoosh():
 
 
 def finale():
-    """Mendarat pada noktah: D major, tiga hentakan naik."""
-    n = 6.0
-    a, b = sec(0.26), sec(0.52)
+    """Mendarat pada noktah: D major yang lembut. Harpa naik, horn dan strings mengembang, tiada hentakan."""
+    n = 7.5
+    harp = [(sec(i * 0.13), p, sec(3), 74 - i * 2) for i, p in enumerate((50, 57, 62, 66, 69, 74, 78, 81))]
     chord = (50, 57, 62, 66, 69)
     parts = [
-        (HORN, 124, [(0, 62, 0.45, 118), (a, 69, 0.45, 120), (b, 74, sec(3), 126), (b, 66, sec(3), 116)], 50),
-        (TRUMPET, 92, [(0, 62, 0.4, 108), (a, 69, 0.4, 112), (b, 74, sec(2.8), 120), (b, 78, sec(2.8), 108)], 78),
-        (TROMBONE, 116, [(0, 50, 0.45, 118), (a, 57, 0.45, 118)] + [(b, p, sec(3), 122) for p in chord[:3]], 60),
-        (TUBA, 116, [(0, 38, 0.45, 118), (b, 26, sec(3), 120), (b, 38, sec(3), 118)], 64),
-        (STRINGS, 100, [(b, p + 12, sec(3.4), 112) for p in chord], 64),
-        (CHOIR, 104, [(b, p, sec(3.4), 116) for p in chord[1:]], 64),
-        (TIMPANI, 118, [(0, 38, 0.5, 116), (a, 46, 0.5, 116), (b, 38, 3, 127)]
-         + [(sec(0.75 + i * 0.07), 38, 0.2, 92 - i * 1.8) for i in range(26)], 64),
-        (TAIKO, 124, [(0, 42, 1, 112), (a, 42, 1, 114), (b, 36, 3, 127), (b, 42, 3, 127)], 64),
-        (KIT, 104, [(b, 49, 8, 124), (b, 57, 8, 112)], 64), (GLOCK, 76, [(b, 86, 4, 110), (b, 93, 4, 96)], 80),
+        (HARP, 118, harp, 72), (GLOCK, 52, [(sec(1.04), 86, 4, 62)], 84),
+        (HORN, 92, [(0, 57, sec(0.62), 62), (sec(0.6), 62, sec(6), 68)], 52),
+        (STRINGS, 98, [(0, p, sec(6.6), 58) for p in chord] + [(sec(0.6), 74, sec(6), 54)], 64),
+        (CHOIR, 84, [(sec(0.3), p, sec(6.3), 54) for p in chord[1:]], 64),
+        (BASS, 92, [(0, 38, sec(6.6), 60)], 64), (TIMPANI, 58, [(0, 38, 3, 50)], 64),
     ]  # fmt: skip
     x = render(parts, n)
-    late = int(0.52 * SR)
-    x[late:] += boom(n, 2.2, level=0.45)[: len(x) - late]
-    save("finale", hall(x, 0.42, 3.2) * tail(n, 2.2), 0.95, "128k")
+    rise = np.clip(np.arange(len(x)) / (0.9 * SR), 0, 1)[:, None]
+    save("finale", hall(x * (0.55 + 0.45 * rise), 0.5, 3.4) * tail(n, 5.2), 0.6, "128k")
 
 
 ALL = {

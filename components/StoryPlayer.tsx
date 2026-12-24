@@ -47,7 +47,7 @@ function findStops(): Stop[] {
   plain("#services", 2.6, "calm");
   plain("#about", 3, "calm");
   pinned(".outro", ".outro-stage", "hero", [[0.4, 1.6]]);
-  stops.push({ y: pageEnd(), hold: 0, mood: "hero" });
+  stops.push({ y: pageEnd(), hold: 0, mood: "closing" });
 
   const end = pageEnd();
   return stops.map((s) => ({ ...s, y: Math.min(end, Math.max(0, s.y)) })).sort((a, b) => a.y - b.y);
@@ -129,7 +129,7 @@ export default function StoryPlayer() {
         if (t === 1) {
           if (!next.hold) {
             playSound("land"); // kalau 3D tak hidup, tiada pendaratan yang memulakannya
-            return stop(6); // penutup berbunyi sampai habis
+            return stop(7.5); // penutup berbunyi sampai habis
           }
           waiting = next.hold;
         }
