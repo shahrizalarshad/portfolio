@@ -38,7 +38,7 @@ export default function OpenGraphImage() {
               <path fill="#0a0a0a" d={mark.top} />
               <path fill="#0a0a0a" d={mark.bottom} />
             </svg>
-            <span>{site.name}</span>
+            <span>{site.short}</span>
           </div>
           <div style={{ fontSize: 22, color: "#5f5f5f" }}>{site.location}</div>
         </div>

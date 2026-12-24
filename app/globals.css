@@ -1469,7 +1469,7 @@ button:focus-visible {
 .outro-name {
   display: inline-flex;
   align-items: baseline;
-  font-size: clamp(2.25rem, min(13.2vw, 40vh), 14.5rem);
+  font-size: clamp(4rem, min(25vw, 40vh), 24rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 0.78;
