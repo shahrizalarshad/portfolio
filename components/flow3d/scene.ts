@@ -17,7 +17,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { FPS, clamp, lerp, loadModel, sharpen, smooth, studio } from "../hero3d/studio";
+import { FPS, adaptive, breathe, clamp, lerp, loadModel, sharpen, smooth, studio, warm } from "../hero3d/studio";
 
 // Satu canvas untuk semua selepas hero. Objek duduk tepat di tempat gambar pegun masing-masing
 // dan bergerak bersama halaman. Kiub kuning yang sama terbang dari satu objek ke objek seterusnya:
@@ -61,7 +61,11 @@ export async function createFlowScene(
   targets: FlowTargets,
   onLost: () => void,
 ): Promise<FlowScene> {
-  const files = await Promise.all([...targets.items.map((i) => i.name), "outro"].map(loadModel));
+  const files: Awaited<ReturnType<typeof loadModel>>[] = [];
+  for (const name of [...targets.items.map((i) => i.name), "outro"]) {
+    files.push(await loadModel(name));
+    await breathe();
+  }
 
   const small = window.matchMedia("(max-width: 1024px)").matches;
   const renderer = new WebGLRenderer({
@@ -73,11 +77,11 @@ export async function createFlowScene(
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
-  let ratio = Math.min(window.devicePixelRatio, small ? 1.75 : 2);
-  renderer.setPixelRatio(ratio);
+  const adapt = adaptive(renderer, small ? 1.75 : 2);
 
   const scene = new Scene();
   const bright = studio(renderer, 0.42, 0.42);
+  await breathe();
   const dark = studio(renderer, 0.02);
   scene.environment = bright.texture;
 
@@ -152,7 +156,6 @@ export async function createFlowScene(
   const pointer = { x: 0, y: 0 };
   const lean = { x: 0, y: 0 };
   let before = 0;
-  let slow = 0;
 
   // px atas canvas -> unit dunia pada satah z = 0
   const world = (out: Vector3, x: number, y: number) => {
@@ -194,15 +197,7 @@ export async function createFlowScene(
   const render = (time: number) => {
     const dt = Math.min(0.1, Math.max(0, time - before));
     before = time;
-    // Peranti perlahan: turunkan resolusi, bukan kelancaran.
-    if (dt > 0.03 && dt < 0.1) slow++;
-    else slow = Math.max(0, slow - 2);
-    if (slow > 45 && ratio > 1) {
-      ratio = Math.max(1, ratio - 0.35);
-      renderer.setPixelRatio(ratio);
-      renderer.setSize(width, height, false);
-      slow = 0;
-    }
+    adapt(dt);
     const ease = 1 - Math.exp(-dt * 4);
     lean.x += (pointer.x - lean.x) * ease;
     lean.y += (pointer.y - lean.y) * ease;
@@ -297,6 +292,14 @@ export async function createFlowScene(
     renderer.render(scene, camera);
     return { landed };
   };
+
+  // Lukis setiap objek sekali di belakang tabir (canvas masih lutsinar), satu demi satu.
+  await warm(renderer, scene, camera);
+  for (const m of models) {
+    models.forEach((other) => (other.group.visible = other === m));
+    renderer.render(scene, camera);
+    await breathe();
+  }
 
   const lost = (e: Event) => {
     e.preventDefault();

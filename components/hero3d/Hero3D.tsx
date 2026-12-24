@@ -128,6 +128,7 @@ export default function Hero3D({
         scene.render(Math.max(0, shown), performance.now() / 1000);
         view.setAttribute("data-live", "");
         wake();
+        window.dispatchEvent(new Event("hero3d-ready"));
       } catch (error) {
         console.warn("Hero 3D tak dapat dimuat, gambar pegun dipakai.", error);
       }
