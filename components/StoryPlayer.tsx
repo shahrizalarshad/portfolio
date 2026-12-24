@@ -1,5 +1,6 @@
 "use client";
 
+import { play as playSound, startSound, stopSound } from "@/lib/sound";
 import { useEffect, useRef, useState } from "react";
 
 type State = "idle" | "playing" | "ended";
@@ -7,6 +8,8 @@ type Stop = { y: number; hold: number };
 
 const SECONDS_PER_SCREEN = 1.9;
 const LABEL: Record<State, string> = { idle: "Play", playing: "Pause", ended: "Play again" };
+
+const CASE_LINK = 'a[href^="/work/"]';
 
 const pageEnd = () => document.documentElement.scrollHeight - window.innerHeight;
 
@@ -36,7 +39,7 @@ function findStops(): Stop[] {
   };
 
   pinned(".hero3d", ".hero3d-stage", [
-    [0.5, 2.6],
+    [0.54, 2.6],
     [1, 2.6],
   ]);
   plain(".work-item", 2.4);
@@ -77,12 +80,13 @@ export default function StoryPlayer() {
       expected = window.scrollY;
     };
 
-    const stop = () => {
+    const stop = (tail = 0) => {
       if (!playing) return;
       playing = false;
       cancelAnimationFrame(frame);
       void lock?.release().catch(() => {});
       lock = null;
+      stopSound(tail);
       setState(atEnd() ? "ended" : "idle");
     };
 
@@ -111,7 +115,7 @@ export default function StoryPlayer() {
         const t = Math.min(1, elapsed / length);
         go(from + distance * (0.5 - Math.cos(Math.PI * t) / 2));
         if (t === 1) {
-          if (!next.hold) return stop();
+          if (!next.hold) return stop(2); // nota terakhir berbunyi sampai habis
           waiting = next.hold;
         }
       }
@@ -122,6 +126,7 @@ export default function StoryPlayer() {
       if (playing || reduce.matches) return;
       if (atEnd()) go(0);
       playing = true;
+      startSound();
       expected = window.scrollY;
       waiting = 0;
       started = last = performance.now();
@@ -149,7 +154,9 @@ export default function StoryPlayer() {
     };
     const ours = (e: Event) => e.target instanceof Node && !!button.current?.contains(e.target);
     const onTouch = (e: Event) => {
-      if (!ours(e)) stop();
+      if (ours(e)) return;
+      // Buka case study dari cerita: biar bunyi hidup sekejap untuk klik yang menyusul.
+      stop(e.target instanceof Element && e.target.closest(CASE_LINK) ? 1.5 : 0);
     };
     const onWheel = () => {
       // Baki luncuran trackpad sebelum butang ditekan tidak dikira.
@@ -165,16 +172,25 @@ export default function StoryPlayer() {
       if (!playing) setState(atEnd() ? "ended" : "idle");
     };
 
+    const onOpenCase = (e: MouseEvent) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.target instanceof Element && e.target.closest(CASE_LINK)) playSound("whoosh");
+    };
+    const onMotion = () => stop();
+
     onScroll();
+    document.addEventListener("click", onOpenCase);
     starter?.addEventListener("click", onStart);
     window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("touchstart", onTouch, { passive: true });
     window.addEventListener("pointerdown", onTouch);
     window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, { passive: true });
-    reduce.addEventListener("change", stop);
+    reduce.addEventListener("change", onMotion);
     return () => {
+      if (playing) stopSound();
       playing = false;
+      document.removeEventListener("click", onOpenCase);
       cancelAnimationFrame(frame);
       void lock?.release().catch(() => {});
       starter?.removeEventListener("click", onStart);
@@ -183,7 +199,7 @@ export default function StoryPlayer() {
       window.removeEventListener("pointerdown", onTouch);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll);
-      reduce.removeEventListener("change", stop);
+      reduce.removeEventListener("change", onMotion);
     };
   }, []);
 
