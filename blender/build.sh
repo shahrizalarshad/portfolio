@@ -1,20 +1,33 @@
 #!/usr/bin/env bash
-# Bina semula semua aset 3D hero ke public/3d. Guna: PYTHON=/path/ke/python3.13 blender/build.sh
+# Bina semula semua aset 3D ke public/3d. Guna: PYTHON=/path/ke/python3.13 blender/build.sh [glb|stills]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PYTHON="${PYTHON:-python3}"
+GLTF="${GLTF:-npx --yes @gltf-transform/cli@4}"
 OUT=public/3d
+WHAT="${1:-all}"
 TMP="$(mktemp -d)"
-"$PYTHON" blender/hero.py still scatter 1200
-"$PYTHON" blender/hero.py still block 1200
-"$PYTHON" -c "
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$OUT"
+
+if [ "$WHAT" != stills ]; then
+  "$PYTHON" blender/hero.py glb
+  "$PYTHON" blender/hero.py glb tall
+  for n in phone bouquet map outro; do "$PYTHON" blender/work.py glb "$n"; done
+  # meshopt: kira-kira separuh saiz, dan browser buka semula dengan cepat
+  for n in hero hero-tall phone bouquet map outro; do
+    $GLTF dedup "$OUT/$n.glb" "$TMP/$n.a.glb"
+    $GLTF resample "$TMP/$n.a.glb" "$TMP/$n.b.glb" --tolerance 0.0005
+    $GLTF meshopt "$TMP/$n.b.glb" "$OUT/$n.glb" --level medium
+  done
+fi
+
+if [ "$WHAT" != glb ]; then
+  for n in scatter block tiles tiles-tall; do "$PYTHON" blender/hero.py still "$n" 1200; done
+  for n in phone bouquet map; do "$PYTHON" blender/work.py still "$n" 1200; done
+  "$PYTHON" -c "
 from PIL import Image
-for n in ('scatter', 'block'):
-    Image.open(f'/tmp/hero-{n}.png').save(f'$OUT/hero-{n}.webp', quality=80, method=6)"
-"$PYTHON" blender/hero.py glb
-GLTF="npx --yes @gltf-transform/cli@4"
-$GLTF dedup $OUT/hero.glb "$TMP/a.glb"
-$GLTF resample "$TMP/a.glb" "$TMP/b.glb" --tolerance 0.0005
-$GLTF quantize "$TMP/b.glb" $OUT/hero.glb --quantize-position 14 --quantize-normal 10
-rm -rf "$TMP"
-ls -la $OUT
+for src, dst in [(f'hero-{n}', f'hero-{n}') for n in ('scatter', 'block', 'tiles', 'tiles-tall')] + [(f'work-{n}', n) for n in ('phone', 'bouquet', 'map')]:
+    Image.open(f'/tmp/{src}.png').save(f'$OUT/{dst}.webp', quality=80, method=6)"
+fi
+ls -la "$OUT"

@@ -157,5 +157,99 @@ def build(path):
     atlas.save(path)
 
 
+# ---------- tekstur untuk objek "Selected work" ----------
+
+
+def job_screen(w, h):
+    """Skrin telefon GeekFix: contoh kerja yang sama dengan suapan di hero."""
+    img = Image.new("RGB", (w, h), (12, 12, 12))
+    d = ImageDraw.Draw(img)
+    text(d, (52, 34), "09:41", 32, PAPER, 600)
+    text(d, (48, 108), "Today", 82, PAPER, 700)
+    text(d, (50, 208), "Petaling Jaya", 34, (160, 160, 158))
+    y = 290
+    rows = [("iPhone 15 OLED", "JOB-1042", "RM 680"), ("Galaxy S24 battery", "JOB-1043", "RM 240"), ("Stock transfer", "TRF-0319", "12 units"), ("E-invoice", "INV-1042", "Valid"), ("Payroll run", "PAY-0526", "110 staff")]
+    for i, (a, b, c) in enumerate(rows):
+        on = i == 0
+        d.rounded_rectangle((36, y, w - 36, y + 156), 30, fill=PAPER if on else (34, 34, 34))
+        text(d, (68, y + 28), a, 40, INK if on else PAPER, 700)
+        text(d, (68, y + 88), b, 30, MID if on else (160, 160, 158))
+        text(d, (w - 68, y + 88), c, 34, INK if on else PAPER, 600, "ra")
+        y += 176
+    d.rounded_rectangle((36, h - 226, w - 36, h - 112), 57, fill=PAPER)
+    text(d, (w / 2, h - 169), "New job", 42, INK, 700, "mm")
+    d.rounded_rectangle((w / 2 - 110, h - 52, w / 2 + 110, h - 42), 5, fill=(160, 160, 158))
+    return img
+
+
+# Rumah atas peta: (x, y) 0-1 dari kiri atas, saiz, putaran, gelap. Elak garis lipat.
+HOUSES = [
+    (0.055, 0.2, 1.0, 0.2, False), (0.125, 0.17, 1.0, 0.2, True), (0.2, 0.22, 1.1, 0.2, False),
+    (0.07, 0.52, 1.1, -0.1, True), (0.19, 0.56, 1.0, -0.1, False), (0.06, 0.8, 1.0, 0.1, False), (0.155, 0.84, 1.1, 0.1, False),
+    (0.3, 0.16, 1.0, 0.35, False), (0.38, 0.22, 1.1, 0.35, False), (0.455, 0.14, 1.0, 0.35, True), (0.31, 0.5, 1.0, 0.0, False),
+    (0.41, 0.5, 1.2, 0.0, True), (0.42, 0.8, 1.0, -0.2, False), (0.3, 0.88, 1.0, -0.2, False),
+    (0.55, 0.18, 1.0, 0.1, False), (0.68, 0.16, 1.1, 0.1, True), (0.56, 0.68, 1.1, 0.0, False), (0.68, 0.64, 1.0, 0.0, False), (0.7, 0.86, 1.0, 0.0, True), (0.56, 0.89, 1.0, 0.0, False),
+    (0.8, 0.2, 1.0, -0.3, False), (0.94, 0.16, 1.0, -0.3, True), (0.8, 0.52, 1.1, 0.1, False), (0.93, 0.5, 1.0, 0.1, False), (0.94, 0.8, 1.1, 0.2, False), (0.8, 0.88, 1.0, 0.2, True),
+]
+
+
+def _curve(pts, n=40):
+    """Catmull-Rom melalui semua titik."""
+    out = []
+    p = [pts[0], *pts, pts[-1]]
+    for a, b, c, e in zip(p, p[1:], p[2:], p[3:]):
+        for i in range(n):
+            t = i / n
+            out.append(tuple(0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * t**3) for k in (0, 1)))
+    out.append(pts[-1])
+    return out
+
+
+def village_map(w, h):
+    import math
+
+    s = 2
+    img = Image.new("RGB", (w * s, h * s), (238, 238, 234))
+    d = ImageDraw.Draw(img)
+
+    def P(x, y):
+        return x * w * s, y * h * s
+
+    def road(pts, width, fill):
+        line = [P(*q) for q in _curve(pts)]
+        d.line(line, fill=fill, width=width * s, joint="curve")
+
+    # sungai dan garis kontur
+    for off in range(5):
+        road([(-0.02, 0.98 + off * 0.02), (0.2, 0.7 + off * 0.03), (0.36, 0.66 + off * 0.03), (0.5, 0.8 + off * 0.03), (0.62, 1.02 + off * 0.03)], 3, (208, 208, 204))
+    river = [(0.72, -0.02), (0.74, 0.2), (0.62, 0.36), (0.64, 0.5), (0.86, 0.68), (0.88, 1.02)]
+    road(river, 46, (206, 208, 208))
+    road(river, 3, (178, 180, 180))
+    roads = [
+        ([(-0.02, 0.36), (0.18, 0.38), (0.4, 0.33), (0.6, 0.44), (0.8, 0.36), (1.02, 0.34)], 30),
+        ([(0.25, -0.02), (0.24, 0.3), (0.13, 0.66), (0.12, 1.02)], 18),
+        ([(0.5, -0.02), (0.5, 0.36), (0.48, 0.7), (0.5, 1.02)], 18),
+        ([(0.48, 0.66), (0.62, 0.77), (0.8, 0.7), (1.02, 0.67)], 18),
+        ([(0.87, -0.02), (0.87, 0.35), (0.86, 0.7)], 14),
+        ([(0.24, 0.68), (0.36, 0.66), (0.48, 0.67)], 14),
+    ]
+    for pts, wd in roads:
+        road(pts, wd + 8, (120, 120, 118))
+    for pts, wd in roads:
+        road(pts, wd, (252, 252, 250))
+    # lot rumah
+    for x, y, hs, a, dark in HOUSES:
+        cx, cy = P(x, y)
+        for r in (1.0,):
+            pw, ph = 0.031 * w * s * 1.15, 0.068 * h * s * 1.0
+            c, q = math.cos(a), math.sin(a)
+            quad = [(cx + ux * pw * c - uy * ph * q, cy + ux * pw * q + uy * ph * c) for ux, uy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            d.polygon(quad, fill=(246, 246, 243))
+            d.line([*quad, quad[0]], fill=(110, 110, 108), width=3 * s)
+    text(d, P(0.03, 0.035), "Kampung", 44 * s, INK, 700)
+    d.rectangle((8 * s, 8 * s, (w - 8) * s, (h - 8) * s), outline=(60, 60, 60), width=3 * s)
+    return img.resize((w, h), Image.LANCZOS)
+
+
 if __name__ == "__main__":
     build("/tmp/hero-atlas.png")

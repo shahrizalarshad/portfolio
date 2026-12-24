@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import type { HeroScene } from "./scene";
+import { hasWebGL, savesData } from "./support";
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const between = (v: number, a: number, b: number) => {
@@ -9,18 +10,9 @@ const between = (v: number, a: number, b: number) => {
   return t * t * (3 - 2 * t);
 };
 
-function hasWebGL() {
-  try {
-    return !!document.createElement("canvas").getContext("webgl2");
-  } catch {
-    return false;
-  }
-}
-
-function savesData() {
-  const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  return !!c?.saveData;
-}
+// 0 ke 1: kepingan jadi blok. 1 ke END: blok buka jadi 26 jubin. Sama dengan HERO_END dalam
+// scene.ts, tapi ditulis di sini supaya three.js tak ikut masuk bundle pertama.
+const END = 1.75;
 
 // Hero ikut scroll. Teks dan gambar render Blender keluar dulu, adegan 3D dimuat kemudian.
 // Tanpa JS atau dengan "reduce motion", CSS tunjuk dua skrin biasa dengan gambar pegun.
@@ -28,16 +20,19 @@ export default function Hero3D({
   intro,
   feed,
   proof,
+  tiles,
 }: {
   intro: ReactNode;
   feed: ReactNode;
   proof: ReactNode;
+  tiles: { title: ReactNode; facts: ReactNode };
 }) {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const artA = useRef<HTMLImageElement>(null);
   const artB = useRef<HTMLImageElement>(null);
+  const artC = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     const section = root.current;
@@ -45,7 +40,8 @@ export default function Hero3D({
     const surface = canvas.current;
     const a = artA.current;
     const b = artB.current;
-    if (!section || !view || !surface || !a || !b) return;
+    const c = artC.current;
+    if (!section || !view || !surface || !a || !b || !c) return;
 
     const html = document.documentElement;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -59,17 +55,22 @@ export default function Hero3D({
 
     const target = () => {
       const travel = section.offsetHeight - view.offsetHeight;
-      return travel > 0 ? clamp(-section.getBoundingClientRect().top / travel) : 0;
+      return travel > 0 ? clamp(-section.getBoundingClientRect().top / travel) * END : 0;
     };
 
     const paint = (p: number) => {
       const out = 1 - between(p, 0.05, 0.27);
-      const into = between(p, 0.5, 0.64);
+      const away = between(p, 1.02, 1.14);
+      const into = between(p, 0.5, 0.64) * (1 - away);
+      const last = between(p, 1.24, 1.4);
       view.style.setProperty("--intro", out.toFixed(3));
       view.style.setProperty("--proof", into.toFixed(3));
       view.style.setProperty("--swap", between(p, 0.28, 0.5).toFixed(3));
       view.toggleAttribute("data-intro-off", out < 0.02);
+      view.style.setProperty("--open", between(p, 1.08, 1.3).toFixed(3));
+      view.style.setProperty("--tiles", last.toFixed(3));
       view.toggleAttribute("data-proof-off", into < 0.02);
+      view.toggleAttribute("data-tiles-off", last < 0.02);
     };
 
     const tick = (now: number) => {
@@ -98,7 +99,7 @@ export default function Hero3D({
       loading = true;
       try {
         const { createHeroScene } = await import("./scene");
-        const made = await createHeroScene(surface, view, a, b, () => {
+        const made = await createHeroScene(surface, view, a, b, c, () => {
           // Konteks WebGL hilang: balik kepada gambar pegun.
           view.removeAttribute("data-live");
           scene = null;
@@ -199,6 +200,29 @@ export default function Hero3D({
             />
           </div>
           {proof}
+        </div>
+        <div className="hero3d-view hero3d-tiles wrap">
+          {tiles.title}
+          <div className="hero3d-art">
+            <picture>
+              <source
+                media="(max-width: 760px)"
+                srcSet="/3d/hero-tiles-tall.webp"
+                width={552}
+                height={1200}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                ref={artC}
+                src="/3d/hero-tiles.webp"
+                alt="The block opened into 26 yellow tiles, one for each branch, around the core"
+                width={1200}
+                height={480}
+                loading="lazy"
+              />
+            </picture>
+          </div>
+          {tiles.facts}
         </div>
       </div>
     </section>

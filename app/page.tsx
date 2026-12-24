@@ -1,8 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import Hero from "@/components/Hero";
 import Clients from "@/components/Clients";
-import Footer from "@/components/Footer";
+import CaseArt from "@/components/CaseArt";
+import Flow3D from "@/components/flow3d/Flow3D";
+import Outro from "@/components/Outro";
 import Wordmark from "@/components/Wordmark";
 import { about, projects, services, site } from "@/lib/content";
 
@@ -34,92 +35,63 @@ export default function Home() {
 
         <Clients />
 
-        <section className="section wrap" id="work">
-          <h2>Selected work</h2>
-          <ul className="work">
-            {projects.map((p, idx) => {
-              const inner = (
-                <>
-                  <div className="work-copy">
-                    <div className="work-eyebrow">
-                      <span className="work-no" aria-hidden="true">
-                        0{idx + 1}
-                      </span>
-                      <span className="work-kind-pill">{p.kind}</span>
-                    </div>
-                    <span className="work-title">{p.title}</span>
-                    <span className="work-what">{p.what}</span>
-                    <div className="work-foot">
-                      {p.meta && p.meta.length > 0 && (
-                        <span className="work-meta">{p.meta.join(" · ")}</span>
-                      )}
-                      {p.slug && (
-                        <span className="work-cta">
-                          Case study <span className="arrow" aria-hidden="true">↗</span>
-                        </span>
-                      )}
-                    </div>
+        <Flow3D>
+          <section className="work3d" id="work" aria-labelledby="work-heading">
+            <h2 className="wrap" id="work-heading">
+              Selected work
+            </h2>
+            {projects.map((p, idx) => (
+              <article className="work-item wrap" id={p.slug && `work-${p.slug}`} key={p.title}>
+                <div className="work-copy">
+                  <div className="work-eyebrow">
+                    <span className="work-no" aria-hidden="true">
+                      0{idx + 1}
+                    </span>
+                    <span className="work-kind-pill">{p.kind}</span>
                   </div>
-
-                  {p.image && (
-                    <div className="work-media">
-                      <Image
-                        src={p.image}
-                        alt={p.imageAlt ?? p.title}
-                        width={1200}
-                        height={896}
-                        sizes="(max-width: 760px) 100vw, (max-width: 1024px) 42vw, 34vw"
-                      />
-                    </div>
-                  )}
-                </>
-              );
-
-              return (
-                <li key={p.title}>
-                  {p.slug ? (
-                    <Link
-                      id={`work-card-${p.slug}`}
-                      className="work-row"
-                      href={`/work/${p.slug}`}
-                    >
-                      {inner}
+                  <h3 className="work-title">{p.title}</h3>
+                  <p className="work-what">{p.what}</p>
+                  {p.meta && p.meta.length > 0 && <p className="work-meta">{p.meta.join(" · ")}</p>}
+                  {p.slug && (
+                    <Link className="work-cta" href={`/work/${p.slug}`} data-case={p.slug}>
+                      Case study<span className="visually-hidden">: {p.title}</span>{" "}
+                      <span className="arrow" aria-hidden="true">
+                        ↗
+                      </span>
                     </Link>
-                  ) : (
-                    <div className="work-row">{inner}</div>
                   )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section className="section wrap" id="services">
-          <h2>What I build</h2>
-          <div className="services">
-            {services.map((s, idx) => (
-              <div key={s.title}>
-                <span className="service-no" aria-hidden="true">
-                  0{idx + 1}
-                </span>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-              </div>
+                </div>
+                <CaseArt project={p} />
+              </article>
             ))}
-          </div>
-        </section>
+          </section>
 
-        <section className="section wrap about" id="about">
-          <h2>About</h2>
-          <div className="about-body">
-            {about.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-          </div>
-        </section>
+          <section className="section wrap" id="services">
+            <h2>What I build</h2>
+            <div className="services">
+              {services.map((s, idx) => (
+                <div key={s.title}>
+                  <span className="service-no" aria-hidden="true">
+                    0{idx + 1}
+                  </span>
+                  <h3>{s.title}</h3>
+                  <p>{s.body}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="section wrap about" id="about">
+            <h2>About</h2>
+            <div className="about-body">
+              {about.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </section>
+          <Outro />
+        </Flow3D>
       </main>
-
-      <Footer />
     </>
   );
 }
