@@ -37,7 +37,7 @@ Tempoh sah quotation, tempoh bayar, peratus deposit, revisi dan support ada di b
 
 - Kontrak ini draf umum, bukan nasihat guaman. Minta peguam semak sebelum guna untuk projek besar.
 - Tandatangan satu versi bahasa sahaja, supaya tak ada percanggahan antara versi Inggeris dan BM.
-- Kontrak perkhidmatan mungkin perlu dimatikan setem. Semak dengan [LHDN](https://www.hasil.gov.my/en/stamp-duty/).
+- Kontrak perlu disetem dalam 30 hari selepas tandatangan. Dalam kontrak ini, klien yang bayar. Semak kadar dengan [LHDN](https://www.hasil.gov.my/en/stamp-duty/).
 - Invois di sini ialah invois biasa, bukan e-Invois MyInvois yang disahkan LHDN.
 - Isi SST hanya kalau berdaftar SST. Kalau 0, baris SST tak dicetak.
 
