@@ -1,6 +1,6 @@
 # Template dokumen klien
 
-Quotation, kontrak, invois dan resit berlogo **Satublok** dalam saiz A4. Setiap dokumen ada versi Inggeris dan versi BM.
+Quotation, kontrak, invois dan resit berlogo **Shahr Studio** dalam saiz A4. Setiap dokumen ada versi Inggeris dan versi BM.
 
 | Inggeris | BM | Guna bila |
 | --- | --- | --- |

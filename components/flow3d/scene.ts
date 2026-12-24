@@ -22,7 +22,7 @@ import { FPS, adaptive, breathe, clamp, lerp, loadModel, sharpen, smooth, studio
 
 // Satu canvas untuk semua selepas hero. Objek duduk tepat di tempat gambar pegun masing-masing
 // dan bergerak bersama halaman. Kiub kuning yang sama terbang dari satu objek ke objek seterusnya:
-// bateri telefon, tengah bunga, pin peta, kiub kecil di bucu, teras blok, akhir sekali separuh atas ikon Satublok
+// bateri telefon, tengah bunga, pin peta, kiub kecil di bucu, teras blok, akhir sekali separuh atas ikon Shahr Studio
 
 export type FlowTargets = {
   items: { name: string; art: HTMLElement }[];
