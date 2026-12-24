@@ -235,46 +235,129 @@ button:focus-visible {
 .hero-fade {
   animation: heroFade 0.6s ease 0.28s both;
 }
-.hero {
-  padding-top: 0.25rem;
-  padding-bottom: clamp(2.5rem, 6vh, 4.5rem);
+/* Hero 3D. Asas: dua skrin biasa dengan gambar pegun (tanpa JS atau reduce motion).
+   html.motion: satu pentas melekat yang ikut scroll, canvas 3D di belakang teks. */
+.nav-over {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  color: var(--white);
 }
-.hero-dark {
+.nav-over nav a:hover {
+  color: var(--black);
+}
+.hero3d {
   background: var(--black);
   color: var(--white);
-  min-height: min(calc(100svh - 6rem), 50rem);
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  align-items: center;
-  gap: clamp(2rem, 4.5vw, 4.5rem);
-  padding: clamp(2rem, 5vw, 4.5rem);
+}
+.hero3d-stage {
   position: relative;
   overflow: hidden;
 }
-.hero-dark::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(var(--line-dark) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line-dark) 1px, transparent 1px);
-  background-size: 64px 64px;
-  opacity: 0.35;
-  mask-image: radial-gradient(ellipse at 80% 50%, #000 10%, transparent 70%);
-  pointer-events: none;
+.hero3d-canvas {
+  display: none;
 }
-.hero-dark > * {
+.hero3d-view {
+  display: grid;
+  min-height: 100svh;
+  padding-top: 5.5rem;
+  padding-bottom: clamp(1.25rem, 3vh, 2.25rem);
+}
+.hero3d-intro {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+.hero3d-copy {
   position: relative;
-}
-.hero-dark-left {
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: clamp(1.25rem, 2.5vw, 2rem);
+  gap: clamp(1.1rem, 2.6vh, 2rem);
 }
-.hero-dark .hero-title {
-  font-size: clamp(2.35rem, min(5vw, 9.5vh), 5.6rem);
+.hero3d-copy .hero-title {
+  font-size: clamp(2.35rem, min(5.6vw, 11vh), 6.25rem);
 }
-.hero-dark .hero-aside p {
+.hero3d-copy .hero-aside p {
   color: var(--grey-dark);
+}
+.hero3d-art {
+  position: relative;
+  align-self: stretch;
+  min-height: 0;
+}
+.hero3d-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hero3d-intro .hero3d-art img {
+  inset: -10% -14%;
+  width: 128%;
+  max-width: none;
+  height: 120%;
+}
+.hero3d-proof {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(1rem, 3vh, 2rem) clamp(1.5rem, 4vw, 4rem);
+}
+.hero3d-feed {
+  align-self: center;
+}
+.motion .hero3d {
+  height: 360svh;
+}
+.motion .hero3d-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.motion .hero3d-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.motion .hero3d-stage[data-live] .hero3d-canvas {
+  opacity: 1;
+}
+.motion .hero3d-view {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+.motion .hero3d-copy {
+  opacity: var(--intro, 1);
+  transform: translateY(calc((1 - var(--intro, 1)) * -3rem));
+}
+.motion .hero3d-stage[data-intro-off] .hero3d-copy {
+  visibility: hidden;
+}
+.motion .hero3d-proof {
+  pointer-events: none;
+}
+.motion .hero3d-feed,
+.motion .hero3d-proof .hero-proof {
+  opacity: var(--proof, 0);
+  transform: translateY(calc((1 - var(--proof, 0)) * 2.5rem));
+}
+.motion .hero3d-intro .hero3d-art {
+  opacity: calc(1 - var(--swap, 0));
+}
+.motion .hero3d-proof .hero3d-art {
+  opacity: var(--swap, 0);
+}
+.motion .hero3d-stage .hero3d-art img {
+  transition: opacity 0.6s ease;
+}
+.motion .hero3d-stage[data-live] .hero3d-art img {
+  opacity: 0;
 }
 .button-light {
   background: var(--marker);
@@ -479,12 +562,8 @@ button:focus-visible {
   font-size: 0.8125rem;
   color: var(--grey-dark);
 }
-.hero-dark:has(.hero-proof) {
-  align-content: center;
-  row-gap: clamp(2rem, 5vw, 3.5rem);
-}
 .hero-after {
-  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  padding-block: clamp(3.5rem, 8vw, 6.5rem) clamp(2.5rem, 6vh, 4.5rem);
 }
 .hero-after-title {
   font-size: clamp(1.6rem, 3.2vw, 2.75rem);
@@ -1319,16 +1398,36 @@ a.work-row:focus-visible .work-media img {
 }
 
 @media (max-width: 1024px) {
-  .hero-dark {
-    grid-template-columns: 1fr;
-    min-height: auto;
-  }
   .case-showcase-grid {
     grid-template-columns: 1fr;
     gap: 2.5rem;
   }
-  .hero-dark .hero-title {
-    font-size: clamp(2.35rem, 9.2vw, 5rem);
+  .hero3d-view {
+    padding-top: 5rem;
+  }
+  .hero3d-intro {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(16rem, 1fr);
+    gap: 0.5rem;
+  }
+  .hero3d-copy .hero-title {
+    font-size: clamp(2.35rem, min(10.6vw, 7.5vh), 5.5rem);
+  }
+  .hero3d-proof {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(9rem, 1fr) auto auto;
+    gap: 1.25rem;
+    padding-top: 2.5rem;
+  }
+  .hero3d-proof .hero3d-art {
+    order: -1;
+  }
+  .hero3d-proof .hero3d-art img {
+    inset: -12% 0 -6%;
+    height: 118%;
+  }
+  .motion .hero3d {
+    height: 300svh;
   }
 }
 
@@ -1336,9 +1435,15 @@ a.work-row:focus-visible .work-media img {
   .nav nav a:not(.nav-keep) {
     display: none;
   }
-  .hero-dark {
-    padding: 1.5rem 1.25rem;
-    margin-inline: calc(var(--pad) * -1);
+  .hero3d-proof .hero-proof {
+    row-gap: 1rem;
+    padding-top: 1rem;
+  }
+  .hero-dark-feed li:nth-child(n + 3) {
+    display: none;
+  }
+  .hero-dark-feed li:nth-child(2) {
+    border-bottom: 0;
   }
   .hero-dark-feed li {
     grid-template-columns: minmax(0, 1fr) auto;

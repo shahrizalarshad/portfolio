@@ -6,6 +6,7 @@ Personal portfolio for **Shahrizal Arshad** — ERP systems, websites, and landi
 
 - **Framework:** Next.js 16 (App Router, `cacheComponents`) + React 19 + TypeScript
 - **Styling:** Standalone vanilla CSS ([`app/globals.css`](app/globals.css))
+- **3D:** Blender (`bpy`) for models and stills, `three` for the live hero
 - **Typography:** `Bricolage Grotesque Variable` via `@fontsource-variable/bricolage-grotesque`
 
 ## Editing Content
@@ -14,6 +15,14 @@ All text, client logos, and case studies live in two files:
 
 - `lib/content.ts` — site info, headline, clients, projects, services, and about copy
 - `lib/cases.ts` — full case studies rendered at `/work/[slug]`
+
+## 3D Hero
+
+The homepage hero is modelled and animated in Blender, then played in the browser with `three` as the visitor scrolls.
+
+- `blender/hero.py` builds the pieces, the movement and the camera. `blender/textures.py` draws the text on the papers, chats and phones.
+- `components/hero3d/` loads `public/3d/hero.glb` after the page has loaded. Visitors who ask for reduced motion, save data or have no WebGL get the Blender stills instead.
+- To rebuild the assets: install `bpy pillow fonttools brotli` for Python 3.13, then run `PYTHON=/path/to/python3.13 blender/build.sh`.
 
 ## Client Documents
 

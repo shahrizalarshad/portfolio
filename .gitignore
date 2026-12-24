@@ -45,3 +45,6 @@ next-env.d.ts
 /templates/*.json
 !/templates/contoh.json
 /templates/*.pdf
+
+# python
+__pycache__/
