@@ -2,6 +2,8 @@
 
 export const site = {
   name: "Shahr Studio",
+  // Nama pendek untuk logo saja, di sebelah ikon S.
+  short: "Shahr",
   // Orang di belakang studio. Ditunjuk sebagai "by ..." selagi kerja solo.
   owner: "Shahrizal Arshad",
   // Email sebenar dibaca dari environment variable NEXT_PUBLIC_CONTACT_EMAIL (set kat Vercel).

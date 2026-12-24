@@ -1,12 +1,12 @@
 import Mark from "./Mark";
 import { site } from "@/lib/content";
 
-// Tanda nama: ikon dua separuh, kemudian nama. Warna ikut teks sekeliling.
+// Tanda nama: ikon dua separuh, kemudian nama pendek. Warna ikut teks sekeliling.
 export default function Wordmark() {
   return (
     <span className="wordmark">
       <Mark />
-      {site.name}
+      {site.short}
     </span>
   );
 }

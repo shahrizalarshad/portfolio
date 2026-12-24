@@ -20,7 +20,7 @@ export default function Outro() {
         <div className="outro-sign">
           <span className="outro-name" aria-hidden="true">
             <Mark />
-            {site.name}
+            {site.short}
           </span>
           <span className="outro-meta">
             {site.name} by {site.owner}, {site.location}

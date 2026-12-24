@@ -47,7 +47,7 @@ export default async function CaseOpenGraphImage({
               <path fill="#ffe23d" d={mark.top} />
               <path fill="#ffffff" d={mark.bottom} />
             </svg>
-            <span>{site.name}</span>
+            <span>{site.short}</span>
           </div>
           <div style={{ fontSize: 22, color: "#9a9a9a" }}>{`${c.kind} · Case study`}</div>
         </div>
