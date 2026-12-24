@@ -1518,7 +1518,7 @@ button:focus-visible {
     max-width: min(100%, 46svh);
   }
   .outro-stage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .outro-block {
