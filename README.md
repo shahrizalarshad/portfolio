@@ -27,6 +27,8 @@ Everything 3D is modelled and animated in Blender, then played in the browser wi
 - Visitors who ask for reduced motion, save data or have no WebGL get the Blender stills instead.
 - To rebuild the assets: install `bpy pillow fonttools brotli` for Python 3.13, then run `PYTHON=/path/to/python3.13 blender/build.sh` (add `glb` or `stills` to build only those).
 
+"Play the story" (`components/StoryPlayer.tsx`) scrolls the home page by itself and rests at each section. Any scroll, tap or key hands control back to the visitor. The rests are listed in `findStops`.
+
 "Case study" links use React's `ViewTransition`, so the object grows into the case study page in browsers that support it.
 
 ## Client Documents

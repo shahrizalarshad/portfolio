@@ -404,6 +404,56 @@ button:focus-visible {
 .hero-link-light {
   border-bottom-color: var(--white);
 }
+/* Main sendiri: butang dalam hero, kemudian butang terapung selepas nav lepas dari skrin.
+   Tersembunyi tanpa JS atau dengan reduce motion. */
+.story-start,
+.story-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 500;
+}
+.motion :is(.story-start, .story-toggle) {
+  display: inline-flex;
+}
+.story-start {
+  padding: 0.8rem 1.35rem;
+  border: 1px solid #555555;
+  border-radius: 999px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.story-toggle {
+  position: fixed;
+  top: calc(1rem + env(safe-area-inset-top));
+  right: var(--pad);
+  z-index: 20;
+  min-width: 3rem;
+  min-height: 3rem;
+  justify-content: center;
+  padding-inline: 1.25rem;
+  border: 1px solid #555555;
+  border-radius: 999px;
+  background: var(--black);
+  color: var(--white);
+  font-size: 0.9375rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s;
+}
+.story-toggle[data-shown] {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: hover) {
+  :is(.story-start, .story-toggle):hover {
+    background: var(--white);
+    color: var(--black);
+  }
+}
+.story-toggle:focus-visible {
+  outline-color: var(--black);
+  box-shadow: 0 0 0 4px var(--white);
+}
 .hero-dark-feed {
   border: 1px solid var(--line-dark);
   background: rgba(255, 255, 255, 0.03);
@@ -1504,6 +1554,27 @@ button:focus-visible {
 }
 
 @media (max-width: 760px) {
+  .hero-actions {
+    column-gap: 0.5rem;
+  }
+  .hero-actions .button {
+    padding-inline: 1rem;
+  }
+  .story-start {
+    gap: 0.5rem;
+    padding-inline: 0.9rem;
+  }
+  .story-toggle {
+    padding-inline: 0;
+  }
+  .story-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .nav nav a:not(.nav-keep) {
     display: none;
   }
