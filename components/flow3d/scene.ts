@@ -21,7 +21,7 @@ import { FPS, clamp, lerp, loadModel, sharpen, smooth, studio } from "../hero3d/
 
 // Satu canvas untuk semua selepas hero. Objek duduk tepat di tempat gambar pegun masing-masing
 // dan bergerak bersama halaman. Kiub kuning yang sama terbang dari satu objek ke objek seterusnya:
-// bateri telefon, tengah bunga, pin peta, kiub kecil di bucu, teras blok, akhir sekali noktah "Shah."
+// bateri telefon, tengah bunga, pin peta, kiub kecil di bucu, teras blok, akhir sekali noktah "Shahr."
 
 export type FlowTargets = {
   items: { name: string; art: HTMLElement }[];

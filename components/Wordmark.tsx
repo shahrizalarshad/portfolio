@@ -1,8 +1,8 @@
-// Tanda nama: "Shah" dengan noktah petak. Warna ikut teks sekeliling.
+// Tanda nama: "Shahr" dengan noktah petak. Warna ikut teks sekeliling.
 export default function Wordmark() {
   return (
     <span className="wordmark">
-      Shah
+      Shahr
       <i aria-hidden="true" />
     </span>
   );

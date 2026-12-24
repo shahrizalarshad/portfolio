@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description: intro,
+  authors: [{ name: site.owner }],
   alternates: {
     canonical: "/",
   },
