@@ -43,4 +43,4 @@ Tempoh sah quotation, tempoh bayar, peratus deposit, revisi dan support ada di b
 
 Logo ada dalam `assets/`: `logo.svg` (hitam), `logo-white.svg` (putih), `logo-marker.svg` (putih dengan noktah kuning, untuk latar gelap) dan `icon.png`.
 
-Warna jenama: hitam `#0A0A0A`, putih `#FFFFFF`, kuning penanda `#FFE23D`, kelabu `#5F5F5F`, garisan `#E2E2E0`, latar lembut `#F5F5F3`. Kuning hanya untuk benda paling penting (butang utama, jumlah perlu dibayar), sentiasa di belakang teks hitam. Jangan guna untuk teks atas putih.
+Warna jenama: hitam `#0A0A0A`, putih `#FFFFFF`, kuning penanda `#FFE23D`, kelabu `#5F5F5F`, garisan `#E2E2E0`, latar lembut `#F5F5F3`. Kuning hanya untuk benda paling penting (butang utama, jumlah perlu dibayar), sentiasa di belakang teks hitam. Kontrak tak guna kuning langsung. Jangan guna untuk teks atas putih.
