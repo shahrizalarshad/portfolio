@@ -28,12 +28,11 @@ export const intro =
 // Client dan syarikat yang pernah guna servis. Untuk tunjuk logo sebenar:
 // letak fail dalam public/logos/ dan isi "logo", contoh logo: "/logos/geekfix.png".
 // Kalau "logo" kosong, nama syarikat ditunjuk sebagai teks. Sengaja takde link ke sistem client.
-// "note" ialah label kecil bawah logo, contohnya untuk sistem yang masih prototaip.
-export type Client = { name: string; logo: string; note?: string };
+export type Client = { name: string; logo: string };
 
 export const clients: Client[] = [
   { name: "GeekFix", logo: "/logos/geekfix.png" },
-  { name: "Simpul", logo: "/logos/simpul.png", note: "Prototype" },
+  { name: "Simpul", logo: "/logos/simpul.png" },
   { name: "Ayasha", logo: "/logos/ayasha.png" },
 ];
 
@@ -77,7 +76,7 @@ export const projects: Project[] = [
     what: "Every home on a map, linked to family living away, with phone tools for field teams, for a local representative's office.",
     kind: "Community data platform",
     slug: "simpul",
-    meta: ["Working prototype", "Map-first", "Works offline", "7 access roles"],
+    meta: ["Map-first", "Works offline", "7 access roles"],
     art: { model: "map", alt: "An unfolded village map with small houses standing on it and one yellow pin" },
   },
 ];
