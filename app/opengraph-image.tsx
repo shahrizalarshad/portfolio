@@ -16,7 +16,7 @@ export default function OpenGraphImage() {
           width: "100%",
           height: "100%",
           background: "#ffffff",
-          color: "#000000",
+          color: "#0a0a0a",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
@@ -39,13 +39,13 @@ export default function OpenGraphImage() {
                 display: "flex",
                 width: 9,
                 height: 9,
-                background: "#000000",
+                background: "#0a0a0a",
                 marginLeft: 4,
                 marginBottom: 5,
               }}
             />
           </div>
-          <div style={{ fontSize: 22, color: "#6f6f6f" }}>{site.location}</div>
+          <div style={{ fontSize: 22, color: "#5f5f5f" }}>{site.location}</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
@@ -53,16 +53,19 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               flexDirection: "column",
-              fontSize: 84,
+              fontSize: 76,
               fontWeight: 700,
               lineHeight: 0.96,
               letterSpacing: "-0.045em",
             }}
           >
             <span>I build the software</span>
-            <span>your business runs on.</span>
+            <span>your business</span>
+            <span style={{ display: "flex", alignSelf: "flex-start", background: "#ffe23d", padding: "0 16px 10px", marginLeft: -16, marginTop: 16 }}>
+              runs on.
+            </span>
           </div>
-          <div style={{ fontSize: 28, color: "#6f6f6f", maxWidth: 880, lineHeight: 1.35 }}>
+          <div style={{ fontSize: 28, color: "#5f5f5f", maxWidth: 880, lineHeight: 1.35 }}>
             {intro}
           </div>
         </div>
@@ -72,14 +75,14 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "2px solid #000000",
+            borderTop: "2px solid #0a0a0a",
             paddingTop: 24,
             fontSize: 22,
-            color: "#000000",
+            color: "#0a0a0a",
           }}
         >
           <span>ERP systems · Websites · Landing pages</span>
-          <span style={{ color: "#6f6f6f" }}>SAP · Laravel · Next.js</span>
+          <span style={{ color: "#5f5f5f" }}>SAP · Laravel · Next.js</span>
         </div>
       </div>
     ),
