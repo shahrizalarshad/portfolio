@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { play } from "@/lib/sound";
 import { hasWebGL, savesData } from "../hero3d/support";
 import type { FlowScene } from "./scene";
 
@@ -37,7 +38,9 @@ export default function Flow3D({ children }: { children: ReactNode }) {
     const tick = (now: number) => {
       frame = 0;
       if (disposed || paused || !visible || !scene || reduce.matches) return;
-      flow.toggleAttribute("data-landed", scene.render(now / 1000).landed);
+      const { landed } = scene.render(now / 1000);
+      if (landed && !flow.hasAttribute("data-landed")) play("land");
+      flow.toggleAttribute("data-landed", landed);
       frame = requestAnimationFrame(tick);
     };
     const wake = () => {

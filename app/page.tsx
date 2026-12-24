@@ -4,6 +4,7 @@ import Clients from "@/components/Clients";
 import CaseArt from "@/components/CaseArt";
 import Flow3D from "@/components/flow3d/Flow3D";
 import Outro from "@/components/Outro";
+import StoryPlayer from "@/components/StoryPlayer";
 import Wordmark from "@/components/Wordmark";
 import { about, projects, services, site } from "@/lib/content";
 
@@ -29,6 +30,8 @@ export default function Home() {
           </a>
         </nav>
       </header>
+
+      <StoryPlayer />
 
       <main id="top">
         <Hero />

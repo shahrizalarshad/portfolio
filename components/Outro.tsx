@@ -1,7 +1,7 @@
 import { contactHref, site } from "@/lib/content";
 import CopyEmailButton from "./CopyEmailButton";
 
-// Penutup laman utama. Kepingan 3D berkumpul semula, kemudian mengecut jadi noktah pada "Shah."
+// Penutup laman utama. Kepingan 3D berkumpul semula, kemudian mengecut jadi noktah pada "Shahr."
 export default function Outro() {
   return (
     <footer className="contact outro" id="contact" data-outro>
@@ -18,10 +18,10 @@ export default function Outro() {
         <div className="outro-block" data-block aria-hidden="true" />
         <div className="outro-sign">
           <span className="outro-name" aria-hidden="true">
-            Shah<i data-dot />
+            Shahr<i data-dot />
           </span>
           <span className="outro-meta">
-            {site.name}, {site.location}
+            {site.name} by {site.owner}, {site.location}
           </span>
         </div>
       </div>

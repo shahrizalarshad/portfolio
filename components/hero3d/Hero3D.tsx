@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { play, type Sound } from "@/lib/sound";
 import type { HeroScene } from "./scene";
 import { hasWebGL, savesData } from "./support";
 
@@ -13,6 +14,17 @@ const between = (v: number, a: number, b: number) => {
 // 0 ke 1: kepingan jadi blok. 1 ke END: blok buka jadi 26 jubin. Sama dengan HERO_END dalam
 // scene.ts, tapi ditulis di sini supaya three.js tak ikut masuk bundle pertama.
 const END = 1.75;
+
+// Bunyi ikut kemajuan scroll, sepadan dengan TIMELINE dan gelang cahaya jubin dalam scene.ts.
+const CUES: [at: number, sound: Sound, step?: number][] = [
+  [0.53, "settle"], // 25 kepingan duduk di tempatnya
+  [0.905, "lock"], // kepingan terakhir masuk
+  [1.38, "tick", 0],
+  [1.425, "tick", 1],
+  [1.47, "tick", 2],
+  [1.515, "tick", 3],
+  [1.56, "tick", 4],
+];
 
 // Hero ikut scroll. Teks dan gambar render Blender keluar dulu, adegan 3D dimuat kemudian.
 // Tanpa JS atau dengan "reduce motion", CSS tunjuk dua skrin biasa dengan gambar pegun.
@@ -79,10 +91,14 @@ export default function Hero3D({
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
       const goal = target();
+      const before = shown;
       // Kejar kedudukan scroll dengan lembut supaya roda tetikus tak nampak tersekat.
       shown = shown < 0 ? goal : shown + (goal - shown) * (1 - Math.exp(-dt * 9));
       if (Math.abs(goal - shown) < 0.0004) shown = goal;
       paint(shown);
+      if (before >= 0) {
+        for (const [at, sound, step] of CUES) if (before < at && shown >= at) play(sound, step);
+      }
       scene?.render(shown, now / 1000);
       if (scene || shown !== goal) frame = requestAnimationFrame(tick);
     };

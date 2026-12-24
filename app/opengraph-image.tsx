@@ -33,7 +33,7 @@ export default function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "flex-end", fontSize: 42, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1 }}>
-            <span>Shah</span>
+            <span>Shahr</span>
             <span
               style={{
                 display: "flex",

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { contactHref, headline, intro, projects } from "@/lib/content";
 import Hero3D from "./hero3d/Hero3D";
 import HeroFeed from "./HeroFeed";
+import { PlayIcon } from "./StoryPlayer";
 
 // Angka bukti dari case study GeekFix ERP.
 const PROOF = [
@@ -14,7 +15,7 @@ const PROOF = [
 const AFTER = [
   { k: "Stock", v: "Live across 26 branches" },
   { k: "Payroll", v: "Every payslip in one run" },
-  { k: "Invoices", v: "Sent to MyInvois automatically" },
+  { k: "Invoices", v: "Ready for MyInvois" },
 ];
 
 export default function Hero() {
@@ -40,6 +41,10 @@ export default function Hero() {
               <a className="button button-light" href={contactHref}>
                 Start a project
               </a>
+              <button type="button" className="story-start" data-story-play>
+                <PlayIcon />
+                Play the story
+              </button>
               {featured?.slug && (
                 <Link className="hero-link hero-link-light" href={`/work/${featured.slug}`}>
                   <span>See {featured.title}</span>

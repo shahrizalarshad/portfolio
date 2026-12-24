@@ -205,7 +205,7 @@ export default function CaseShowcase({ slug, image }: Props) {
                 <span className="sys-mark" aria-hidden="true" />
                 <span>GeekFix ERP — 26 Branches · Malaysia</span>
               </div>
-              <span className="case-ui-badge">10-min auto sync</span>
+              <span className="case-ui-badge">Sample data</span>
             </div>
 
             <div className="case-ui-table" role="listbox" aria-label="Select branch to inspect ledger">
@@ -269,8 +269,8 @@ export default function CaseShowcase({ slug, image }: Props) {
                 <span className="sys-mark" aria-hidden="true" />
                 <span>
                   {lang === "en"
-                    ? "Ayasha Blooms · Today"
-                    : "Ayasha Blooms · Hari ini"}
+                    ? "Ayasha Blooms · Sample data"
+                    : "Ayasha Blooms · Data contoh"}
                 </span>
               </div>
               <div className="sys-toggle" role="tablist" aria-label="Interface language">

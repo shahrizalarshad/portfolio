@@ -1,6 +1,6 @@
-# Shahrizal Arshad — Portfolio
+# Shahr Studio
 
-Personal portfolio for **Shahrizal Arshad** — ERP systems, websites, and landing pages for small businesses.
+Website of **Shahr Studio**, run by Shahrizal Arshad: ERP systems, websites, and landing pages for small businesses.
 
 ## Stack
 
@@ -26,6 +26,8 @@ Everything 3D is modelled and animated in Blender, then played in the browser wi
 - To give a new project its own object: add a function to `BUILD` in `blender/work.py` with an empty named `core`, add the name to `blender/build.sh`, and set `art` on the project in `lib/content.ts`.
 - Visitors who ask for reduced motion, save data or have no WebGL get the Blender stills instead.
 - To rebuild the assets: install `bpy pillow fonttools brotli` for Python 3.13, then run `PYTHON=/path/to/python3.13 blender/build.sh` (add `glb` or `stills` to build only those).
+
+"Play the story" (`components/StoryPlayer.tsx`) scrolls the home page by itself and rests at each section. Any scroll, tap or key hands control back to the visitor. The rests are listed in `findStops`. Short sound effects play only while the story is playing; they are generated in `lib/sound.ts`, with no audio files.
 
 "Case study" links use React's `ViewTransition`, so the object grows into the case study page in browsers that support it.
 

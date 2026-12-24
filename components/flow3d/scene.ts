@@ -21,7 +21,7 @@ import { FPS, clamp, lerp, loadModel, sharpen, smooth, studio } from "../hero3d/
 
 // Satu canvas untuk semua selepas hero. Objek duduk tepat di tempat gambar pegun masing-masing
 // dan bergerak bersama halaman. Kiub kuning yang sama terbang dari satu objek ke objek seterusnya:
-// bateri telefon, tengah bunga, pin peta, kiub kecil di bucu, teras blok, akhir sekali noktah "Shah."
+// bateri telefon, tengah bunga, pin peta, kiub kecil di bucu, teras blok, akhir sekali noktah "Shahr."
 
 export type FlowTargets = {
   items: { name: string; art: HTMLElement }[];
@@ -267,8 +267,9 @@ export async function createFlowScene(
       fly(poses[i], (leave - rects[i].y) / Math.max(1, leave - height * 0.72), 1.6);
     }
     const lastY = rects[rects.length - 1].y;
-    const side = width < 760 ? 34 : 56;
-    world(rest.p, width - side, side + 6);
+    // Rehat di sebelah kiri butang main/jeda (.story-toggle), bukan di belakangnya.
+    const pad = Math.min(56, Math.max(20, width * 0.04));
+    world(rest.p, width - pad - (width <= 760 ? 80 : 176), 40);
     turn.setFromAxisAngle(axis, time * 0.5);
     rest.q.copy(turn);
     rest.s.setScalar((width < 760 ? 20 : 30) * k);

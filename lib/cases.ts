@@ -92,7 +92,7 @@ export const cases: CaseStudy[] = [
           "Income, expenses and a cashbook for each branch",
           "Journals, P&L, balance sheet, trial balance and supplier aging",
           "Bank reconciliation, month by month",
-          "Documents prepared for Malaysia's MyInvois e-Invoice system",
+          "e-Invoice documents, built and ready for Malaysia's MyInvois system",
         ],
       },
     ],
@@ -230,7 +230,7 @@ export const cases: CaseStudy[] = [
       alt: "Monochrome top-down photograph of a folded paper village map with white pins on house plots, beside a smartphone, a pen and a clipboard of blank forms",
       caption: "Every home on a map · records kept house by house",
     },
-    lead: "A local representative's office looks after thousands of households across several districts, plus the many residents who have moved away for work. Their records lived on paper forms, printed lists and volunteers' memories. Simpul puts every home on a map, links each household to family living elsewhere, and gives the office and its field teams one place to plan visits, handle requests for help and reach people. Built as a working prototype on generated sample data.",
+    lead: "A local representative's office looks after thousands of households across several districts, plus the many residents who have moved away for work. Their records live on paper forms, printed lists and volunteers' memories. Simpul puts every home on a map, links each household to family living elsewhere, and gives the office and its field teams one place to plan visits, handle requests for help and reach people. The demo is complete, running on generated sample data, and the system is on its way to going live.",
     facts: [
       { value: "2", label: "communities in one record: at home and away" },
       { value: "7", label: "access roles, office to street level" },

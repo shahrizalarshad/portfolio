@@ -1,7 +1,9 @@
 // Semua teks website ada dalam fail ni. Tukar kat sini je, tak payah sentuh component.
 
 export const site = {
-  name: "Shahrizal Arshad",
+  name: "Shahr Studio",
+  // Orang di belakang studio. Ditunjuk sebagai "by ..." selagi kerja solo.
+  owner: "Shahrizal Arshad",
   // Email sebenar dibaca dari environment variable NEXT_PUBLIC_CONTACT_EMAIL (set kat Vercel).
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@example.com",
   location: "Petaling Jaya, Malaysia",
@@ -95,6 +97,7 @@ export const services = [
 ];
 
 export const about = [
-  "On weekdays I work as an SAP technical consultant, writing ABAP and building Fiori apps for large companies. The same discipline goes into the smaller systems I build on my own time.",
+  `${site.name} is me, ${site.owner}. You deal directly with the person who builds your system.`,
+  "On weekdays I work as an SAP technical consultant, writing ABAP and building Fiori apps for large companies. The same discipline goes into every system I build.",
   "Before SAP I shipped full-stack Laravel products and worked on Oracle JD Edwards. I hold a degree in IT from UKM and a CompTIA Cloud+ certification.",
 ];

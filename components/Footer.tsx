@@ -16,7 +16,7 @@ export default function Footer() {
         <p className="contact-meta">
           <Wordmark />
           <span>
-            {site.name}, {site.location}
+            {site.name} by {site.owner}, {site.location}
           </span>
         </p>
       </div>
