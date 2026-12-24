@@ -1,6 +1,6 @@
 # Template dokumen klien
 
-Quotation, kontrak, invois dan resit berlogo **Shahr.** dalam saiz A4. Setiap dokumen ada versi Inggeris dan versi BM.
+Quotation, kontrak, invois dan resit berlogo **Shahr** (dengan kiub) dalam saiz A4. Setiap dokumen ada versi Inggeris dan versi BM.
 
 | Inggeris | BM | Guna bila |
 | --- | --- | --- |
@@ -37,10 +37,10 @@ Tempoh sah quotation, tempoh bayar, peratus deposit, revisi dan support ada di b
 
 - Kontrak ini draf umum, bukan nasihat guaman. Minta peguam semak sebelum guna untuk projek besar.
 - Tandatangan satu versi bahasa sahaja, supaya tak ada percanggahan antara versi Inggeris dan BM.
-- Kontrak perkhidmatan mungkin perlu dimatikan setem. Semak dengan [LHDN](https://www.hasil.gov.my/en/stamp-duty/).
+- Kontrak perlu disetem dalam 30 hari selepas tandatangan. Dalam kontrak ini, klien yang bayar. Semak kadar dengan [LHDN](https://www.hasil.gov.my/en/stamp-duty/).
 - Invois di sini ialah invois biasa, bukan e-Invois MyInvois yang disahkan LHDN.
 - Isi SST hanya kalau berdaftar SST. Kalau 0, baris SST tak dicetak.
 
-Logo ada dalam `assets/`: `logo.svg` (hitam), `logo-white.svg` (putih), `logo-marker.svg` (putih dengan noktah kuning, untuk latar gelap) dan `icon.png`.
+Logo ada dalam `assets/`: `logo.svg` (hitam), `logo-white.svg` (putih), `logo-marker.svg` (putih dengan kiub beratap kuning, untuk latar gelap) dan `icon.png`.
 
-Warna jenama: hitam `#0A0A0A`, putih `#FFFFFF`, kuning penanda `#FFE23D`, kelabu `#5F5F5F`, garisan `#E2E2E0`, latar lembut `#F5F5F3`. Kuning hanya untuk benda paling penting (butang utama, jumlah perlu dibayar), sentiasa di belakang teks hitam. Jangan guna untuk teks atas putih.
+Warna jenama: hitam `#0A0A0A`, putih `#FFFFFF`, kuning penanda `#FFE23D`, kelabu `#5F5F5F`, garisan `#E2E2E0`, latar lembut `#F5F5F3`. Kuning hanya untuk benda paling penting (butang utama, jumlah perlu dibayar), sentiasa di belakang teks hitam. Kontrak tak guna kuning langsung. Jangan guna untuk teks atas putih.

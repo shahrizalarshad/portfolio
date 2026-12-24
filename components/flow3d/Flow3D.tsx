@@ -18,8 +18,8 @@ export default function Flow3D({ children }: { children: ReactNode }) {
     const arts = [...flow.querySelectorAll<HTMLElement>("[data-art]")];
     const footer = flow.querySelector<HTMLElement>("[data-outro]");
     const block = flow.querySelector<HTMLElement>("[data-block]");
-    const dot = flow.querySelector<HTMLElement>("[data-dot]");
-    if (!arts.length || !footer || !block || !dot) return;
+    const cube = flow.querySelector<SVGElement>("[data-cube]");
+    if (!arts.length || !footer || !block || !cube) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let scene: FlowScene | null = null;
@@ -54,7 +54,7 @@ export default function Flow3D({ children }: { children: ReactNode }) {
         const { createFlowScene } = await import("./scene");
         const made = await createFlowScene(
           surface,
-          { items: arts.map((art) => ({ name: art.dataset.art ?? "", art })), footer, block, dot },
+          { items: arts.map((art) => ({ name: art.dataset.art ?? "", art })), footer, block, cube },
           () => {
             live(false);
             scene = null;
