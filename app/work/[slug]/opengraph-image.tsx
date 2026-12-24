@@ -24,7 +24,7 @@ export default async function CaseOpenGraphImage({
         style={{
           width: "100%",
           height: "100%",
-          background: "#000000",
+          background: "#0a0a0a",
           color: "#ffffff",
           display: "flex",
           flexDirection: "column",
@@ -48,7 +48,7 @@ export default async function CaseOpenGraphImage({
                 display: "flex",
                 width: 8,
                 height: 8,
-                background: "#ffffff",
+                background: "#ffe23d",
                 marginLeft: 4,
                 marginBottom: 5,
               }}
