@@ -123,6 +123,13 @@ button:focus-visible {
 .mark-top {
   fill: var(--mark-top, currentColor);
 }
+/* Saiz kecil: jurang dilebarkan supaya dua separuh tak nampak bercantum. */
+.wordmark .mark {
+  overflow: visible;
+}
+.wordmark .mark-top {
+  transform: translateY(-36px);
+}
 
 /* Nav */
 .nav {

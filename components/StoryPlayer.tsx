@@ -182,8 +182,20 @@ export default function StoryPlayer() {
       if (ours(e) && (e.key === "Enter" || e.key === " ")) return;
       stop();
     };
+    const narrow = window.matchMedia("(max-width: 760px)");
+    const story = document.querySelector<HTMLElement>(".hero3d");
+    let seen = window.scrollY;
+    let up = true;
     const onScroll = () => {
-      setShown(playing || window.scrollY > window.innerHeight * 0.3);
+      const y = window.scrollY;
+      if (Math.abs(y - seen) > 8) {
+        up = y < seen;
+        seen = y;
+      }
+      // Di telefon butang ini duduk atas teks, jadi ia berundur semasa membaca ke bawah
+      // dan muncul semula bila scroll ke atas, di hujung laman, atau bila difokus.
+      const reading = narrow.matches && !up && !atEnd() && y > (story?.offsetHeight ?? 0) - window.innerHeight;
+      setShown(playing || (y > window.innerHeight * 0.3 && (!reading || document.activeElement === button.current)));
       if (!playing) setState(atEnd() ? "ended" : "idle");
     };
 
