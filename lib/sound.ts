@@ -1,117 +1,201 @@
-// Bunyi pendek untuk cerita 3D, dijana terus dalam browser (tiada fail audio).
-// Hidup hanya semasa "Play the story" berjalan. Pelawat yang scroll sendiri tak dengar apa-apa,
-// dan browser pun cuma benarkan bunyi selepas butang ditekan.
+// Muzik dan bunyi untuk "Play the story". Fail audio dijana oleh audio/score.py (gubahan asal).
+// Hidup hanya semasa cerita berjalan. Pelawat yang scroll sendiri tak dengar dan tak muat turun apa-apa.
 export type Sound = "settle" | "lock" | "tick" | "whoosh" | "land";
+export type Mood = keyof typeof MOODS;
+
+const FILES = ["pulse", "drums", "theme", "riser", "hit", "tile", "thud", "whoosh", "finale"] as const;
+type File = (typeof FILES)[number];
+
+// Sama dengan audio/score.py: 116 bpm, 8 bar, PAD di hujung loop.
+const BAR = (60 / 116) * 4;
+const LOOP = BAR * 8;
+const PAD = 0.25;
+const RISER = 5;
+
+const LAYERS = ["pulse", "drums", "theme"] as const;
+const MOODS = {
+  drive: { pulse: 0.5, drums: 0.6, theme: 0 },
+  hero: { pulse: 0.4, drums: 0.62, theme: 0.44 },
+  closing: { pulse: 0.36, drums: 0, theme: 0.34 },
+  calm: { pulse: 0.34, drums: 0, theme: 0 },
+};
+const TILE_STEPS = [0, 3, 7, 12, 15]; // naik ikut kord D minor
+
+type Run = {
+  bus: GainNode;
+  mood: Mood | null;
+  peak: number; // bila blok akan berkunci (performance.now), 0 kalau tiada
+  bed: { start: number; gains: Record<(typeof LAYERS)[number], GainNode> } | null;
+  loops: AudioBufferSourceNode[];
+  riser: GainNode | null;
+  landed: boolean;
+};
 
 let context: AudioContext | null = null;
-let output: GainNode | null = null;
-let on = false;
-let muting = 0;
+let master: AudioNode | null = null;
+let run: Run | null = null;
+let files: Promise<ArrayBuffer[]> | null = null;
+let sounds: Record<File, AudioBuffer> | null = null;
 
-const fade = (level: number) => {
-  if (context && output) output.gain.setTargetAtTime(level, context.currentTime, 0.03);
-};
+// Boleh dipanggil awal (tetikus menghampiri butang), supaya muzik sedia bila ditekan.
+export function prepareSound() {
+  files ??= Promise.all(
+    FILES.map(async (name) => {
+      const response = await fetch(`/audio/${name}.mp3`);
+      if (!response.ok) throw new Error(`${name}: ${response.status}`);
+      return response.arrayBuffer();
+    }),
+  );
+  files.catch(() => {
+    files = null; // cuba lagi lain kali
+  });
+  return files;
+}
+
+async function decode(ctx: AudioContext) {
+  if (sounds) return;
+  const raw = await prepareSound();
+  // slice: decodeAudioData mengosongkan buffer asal.
+  const ready = await Promise.all(raw.map((data) => ctx.decodeAudioData(data.slice(0))));
+  sounds = Object.fromEntries(FILES.map((name, i) => [name, ready[i]])) as Record<File, AudioBuffer>;
+}
 
 // Mesti dipanggil dari klik, kalau tak browser sekat.
 export function startSound() {
-  window.clearTimeout(muting);
+  stopSound();
   try {
     if (!context) {
       context = new AudioContext();
-      output = context.createGain();
-      output.connect(context.destination);
+      const limiter = context.createDynamicsCompressor();
+      limiter.threshold.value = -8;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.2;
+      limiter.connect(context.destination);
+      master = limiter;
     }
   } catch {
     return; // tiada Web Audio: cerita jalan tanpa bunyi
   }
-  on = true;
   void context.resume();
-  fade(1);
+  const bus = context.createGain();
+  bus.gain.value = 0.7;
+  bus.connect(master!);
+  const mine: Run = { bus, mood: null, peak: 0, bed: null, loops: [], riser: null, landed: false };
+  run = mine;
+  decode(context).then(
+    () => {
+      if (run === mine) catchUp();
+    },
+    (error) => console.warn("Muzik tak dapat dimuat, cerita jalan tanpa bunyi.", error),
+  );
 }
 
 // tail: saat untuk biar bunyi terakhir habis dulu.
 export function stopSound(tail = 0) {
-  window.clearTimeout(muting);
-  const mute = () => {
-    on = false;
-    fade(0);
-  };
-  if (tail) muting = window.setTimeout(mute, tail * 1000);
-  else mute();
+  const old = run;
+  if (!old || !context) return;
+  if (tail) {
+    fadeBed(old, 0.15);
+    window.setTimeout(() => {
+      if (run === old) stopSound();
+    }, tail * 1000);
+    return;
+  }
+  run = null;
+  old.bus.gain.setTargetAtTime(0, context.currentTime, 0.08);
+  window.setTimeout(() => {
+    old.loops.forEach((source) => source.stop());
+    old.bus.disconnect();
+  }, 600);
+}
+
+// Cerita sedang menuju blok yang berkunci dalam sekian saat.
+export function buildUp(seconds: number) {
+  if (!run) return;
+  run.peak = performance.now() + seconds * 1000;
+  catchUp();
+}
+
+export function setMood(mood: Mood) {
+  if (!run || run.mood === mood) return;
+  run.mood = mood;
+  catchUp();
 }
 
 export function play(sound: Sound, step = 0) {
-  if (!on || !context || !output || document.hidden) return;
-  if (context.state !== "running") void context.resume();
-  build(context, output, sound, context.currentTime + 0.01, step);
+  if (!run || !context || !sounds) return;
+  if (sound === "settle") voice("thud", 0.5);
+  else if (sound === "tick") voice("tile", 0.42, 2 ** (TILE_STEPS[step % 5] / 12));
+  else if (sound === "whoosh") voice("whoosh", 0.7);
+  else if (sound === "lock") {
+    run.riser?.gain.setTargetAtTime(0, context.currentTime, 0.02);
+    run.riser = null;
+    run.peak = 0;
+    voice("hit", 0.85);
+    run.mood ??= "drive";
+    catchUp(); // bar pertama bermula tepat pada hentakan
+  } else if (!run.landed) {
+    run.landed = true;
+    fadeBed(run, 0.45); // lagu larut ke dalam penutup
+    voice("finale", 0.8);
+  }
 }
 
-function tone(
-  ctx: BaseAudioContext,
-  out: AudioNode,
-  at: number,
-  { from, to = from, level, attack = 0.002, length }: { from: number; to?: number; level: number; attack?: number; length: number },
-) {
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.frequency.setValueAtTime(from, at);
-  osc.frequency.exponentialRampToValueAtTime(to, at + length * 0.6);
-  gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(level, at + attack);
-  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
-  osc.connect(gain).connect(out);
-  osc.start(at);
-  osc.stop(at + length + 0.02);
-}
-
-function noise(ctx: BaseAudioContext, length: number) {
-  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  const source = ctx.createBufferSource();
-  source.buffer = buffer;
-  return source;
-}
-
-export function build(ctx: BaseAudioContext, out: AudioNode, sound: Sound, at: number, step = 0) {
-  if (sound === "tick") {
-    // Naik satu nada setiap gelang jubin (skala pentatonik).
-    const pitch = 880 * 2 ** ([0, 2, 4, 7, 9][step % 5] / 12);
-    tone(ctx, out, at, { from: pitch, level: 0.07, length: 0.12 });
-    tone(ctx, out, at, { from: pitch * 3, level: 0.015, length: 0.04 });
+// Samakan bunyi dengan keadaan cerita sekarang. Selamat dipanggil bila-bila masa.
+function catchUp() {
+  if (!run || !context || !sounds || run.landed) return;
+  const now = context.currentTime;
+  if (!run.mood) {
+    const left = (run.peak - performance.now()) / 1000;
+    if (run.peak && !run.riser && left > 0.4) {
+      run.riser = voice("riser", 0.8, 1, Math.max(0, left - RISER), Math.max(0, RISER - left));
+    }
     return;
   }
-  if (sound === "land") {
-    // Nota rendah, dengan nada atas supaya speaker telefon pun dengar.
-    tone(ctx, out, at, { from: 110, level: 0.2, attack: 0.012, length: 1.6 });
-    tone(ctx, out, at, { from: 220, level: 0.1, attack: 0.012, length: 1.2 });
-    tone(ctx, out, at, { from: 330, level: 0.04, attack: 0.012, length: 0.8 });
+  const levels = MOODS[run.mood];
+  if (!run.bed) {
+    const gains = {} as Record<(typeof LAYERS)[number], GainNode>;
+    for (const name of LAYERS) {
+      const source = context.createBufferSource();
+      source.buffer = sounds[name];
+      source.loop = true;
+      source.loopStart = PAD;
+      source.loopEnd = PAD + LOOP;
+      gains[name] = context.createGain();
+      gains[name].gain.value = levels[name];
+      source.connect(gains[name]).connect(run.bus);
+      source.start(now, PAD);
+      run.loops.push(source);
+    }
+    run.bed = { start: now, gains };
     return;
   }
-
-  const whoosh = sound === "whoosh";
-  const k = sound === "settle" ? 0.45 : 1;
-  const length = whoosh ? 0.7 : 0.03;
-  const source = noise(ctx, length);
-  const filter = ctx.createBiquadFilter();
-  const gain = ctx.createGain();
-  filter.type = "bandpass";
-  gain.gain.setValueAtTime(0.0001, at);
-  if (whoosh) {
-    filter.Q.value = 1.1;
-    filter.frequency.setValueAtTime(260, at);
-    filter.frequency.exponentialRampToValueAtTime(1500, at + 0.3);
-    filter.frequency.exponentialRampToValueAtTime(380, at + length);
-    gain.gain.exponentialRampToValueAtTime(0.22, at + 0.26);
-  } else {
-    // Klik: hujung tajam dari bunyi desir, badan dari nada rendah.
-    filter.Q.value = 0.8;
-    filter.frequency.value = 2400;
-    gain.gain.linearRampToValueAtTime(0.28 * k, at + 0.001);
-    tone(ctx, out, at, { from: 320, to: 130, level: 0.26 * k, length: 0.13 });
+  // Tukar lapisan pada permulaan bar seterusnya, supaya kedengaran macam digubah.
+  const bar = run.bed.start + Math.ceil((now - run.bed.start) / BAR) * BAR;
+  for (const name of LAYERS) {
+    const gain = run.bed.gains[name].gain;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(levels[name], bar, levels[name] ? 0.04 : 0.5);
   }
-  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
-  source.connect(filter).connect(gain).connect(out);
-  source.start(at);
-  source.stop(at + length);
+}
+
+function fadeBed(target: Run, seconds: number) {
+  if (!context || !target.bed) return;
+  for (const name of LAYERS) {
+    const gain = target.bed.gains[name].gain;
+    gain.cancelScheduledValues(context.currentTime);
+    gain.setTargetAtTime(0, context.currentTime, seconds);
+  }
+}
+
+function voice(name: File, level: number, rate = 1, delay = 0, offset = 0) {
+  const source = context!.createBufferSource();
+  const gain = context!.createGain();
+  source.buffer = sounds![name];
+  source.playbackRate.value = rate;
+  gain.gain.value = level;
+  source.connect(gain).connect(run!.bus);
+  source.start(context!.currentTime + delay, offset);
+  return gain;
 }

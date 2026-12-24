@@ -73,15 +73,23 @@ export default function Flow3D({ children }: { children: ReactNode }) {
       }
     };
 
-    // Muat bila pelawat menghampiri, supaya hero siap dulu.
+    // Sedia sebaik hero siap, semasa skrin masih tenang. Kalau pelawat sampai dulu, muat terus.
+    const early = () => {
+      if ("requestIdleCallback" in window) window.requestIdleCallback(() => void load(), { timeout: 2000 });
+      else setTimeout(() => void load(), 500);
+    };
+    window.addEventListener("hero3d-ready", early, { once: true });
+    const near = new IntersectionObserver(([entry]) => entry.isIntersecting && void load(), {
+      rootMargin: "120% 0px",
+    });
+    near.observe(flow);
+    // Lukis hanya bila nampak, supaya hero tak berkongsi GPU dengan adegan di luar skrin.
     const seen = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        if (!visible) return;
-        void load();
-        wake();
+        if (visible) wake();
       },
-      { rootMargin: "120% 0px" },
+      { rootMargin: "15% 0px" },
     );
     seen.observe(flow);
 
@@ -123,7 +131,7 @@ export default function Flow3D({ children }: { children: ReactNode }) {
       else if (scene) {
         live(true);
         wake();
-      } else if (visible) void load();
+      } else void load();
     };
 
     flow.addEventListener("click", onClick, true);
@@ -133,6 +141,8 @@ export default function Flow3D({ children }: { children: ReactNode }) {
       disposed = true;
       cancelAnimationFrame(frame);
       window.clearTimeout(resume);
+      window.removeEventListener("hero3d-ready", early);
+      near.disconnect();
       seen.disconnect();
       resize.disconnect();
       flow.removeEventListener("click", onClick, true);

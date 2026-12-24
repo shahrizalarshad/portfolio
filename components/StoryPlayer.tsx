@@ -1,12 +1,13 @@
 "use client";
 
-import { play as playSound, startSound, stopSound } from "@/lib/sound";
+import { buildUp, play as playSound, prepareSound, setMood, startSound, stopSound, type Mood } from "@/lib/sound";
 import { useEffect, useRef, useState } from "react";
 
 type State = "idle" | "playing" | "ended";
-type Stop = { y: number; hold: number };
+type Stop = { y: number; hold: number; mood: Mood };
 
 const SECONDS_PER_SCREEN = 1.9;
+const LOCKED = 0.905 / 1.75; // bila blok berkunci, sama dengan CUES dalam Hero3D.tsx
 const LABEL: Record<State, string> = { idle: "Play", playing: "Pause", ended: "Play again" };
 
 const CASE_LINK = 'a[href^="/work/"]';
@@ -21,36 +22,39 @@ function findStops(): Stop[] {
   const topOf = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
 
   // Bahagian yang melekat: q ialah kemajuan 0 ke 1 dalam bahagian itu.
-  const pinned = (section: string, stage: string, holds: [q: number, hold: number][]) => {
+  const pinned = (section: string, stage: string, mood: Mood, holds: [q: number, hold: number][]) => {
     const el = document.querySelector<HTMLElement>(section);
     const inner = el?.querySelector<HTMLElement>(stage);
     if (!el || !inner) return;
     for (const [q, hold] of holds) {
-      stops.push({ y: topOf(el) + (el.offsetHeight - inner.offsetHeight) * q, hold });
+      stops.push({ y: topOf(el) + (el.offsetHeight - inner.offsetHeight) * q, hold, mood });
     }
   };
   // Bahagian biasa: tengah skrin, atau atas dan bawah kalau lebih tinggi daripada skrin.
-  const plain = (selector: string, hold: number) => {
+  const plain = (selector: string, hold: number, mood: Mood) => {
     document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
       const spare = el.offsetHeight - screen;
-      if (spare > screen * 0.25) stops.push({ y: topOf(el), hold }, { y: topOf(el) + spare, hold });
-      else stops.push({ y: topOf(el) + spare / 2, hold });
+      if (spare > screen * 0.25) stops.push({ y: topOf(el), hold, mood }, { y: topOf(el) + spare, hold, mood });
+      else stops.push({ y: topOf(el) + spare / 2, hold, mood });
     });
   };
 
-  pinned(".hero3d", ".hero3d-stage", [
+  pinned(".hero3d", ".hero3d-stage", "drive", [
     [0.54, 2.6],
     [1, 2.6],
   ]);
-  plain(".work-item", 2.4);
-  plain("#services", 2.6);
-  plain("#about", 3);
-  pinned(".outro", ".outro-stage", [[0.4, 1.6]]);
-  stops.push({ y: pageEnd(), hold: 0 });
+  plain(".work-item", 2.4, "hero");
+  plain("#services", 2.6, "calm");
+  plain("#about", 3, "calm");
+  pinned(".outro", ".outro-stage", "hero", [[0.4, 1.6]]);
+  stops.push({ y: pageEnd(), hold: 0, mood: "closing" });
 
   const end = pageEnd();
   return stops.map((s) => ({ ...s, y: Math.min(end, Math.max(0, s.y)) })).sort((a, b) => a.y - b.y);
 }
+
+const travelTime = (distance: number) =>
+  Math.max(1, (Math.abs(distance) / window.innerHeight) * SECONDS_PER_SCREEN);
 
 // Main sendiri: laman scroll dari satu adegan ke adegan seterusnya. Pelawat sentiasa menang,
 // jadi roda, sentuhan, papan kekunci atau scrollbar terus menghentikannya.
@@ -97,6 +101,14 @@ export default function StoryPlayer() {
       elapsed = 0;
       index = stops.findIndex((s) => s.y > from + window.innerHeight * 0.15);
       if (index < 0) index = stops.length - 1;
+      const distance = stops[index].y - from;
+      const hero = document.querySelector<HTMLElement>(".hero3d");
+      const locked = hero ? (hero.offsetHeight - window.innerHeight) * LOCKED : 0;
+      if (index === 0 && from < locked) {
+        // Songsangan lengkung scroll dalam tick: berapa lama sampai blok berkunci.
+        const share = Math.min(1, (locked - from) / distance);
+        buildUp((travelTime(distance) * Math.acos(1 - 2 * share)) / Math.PI + 0.1);
+      } else setMood(stops[index].mood);
     };
 
     const tick = (now: number) => {
@@ -110,12 +122,15 @@ export default function StoryPlayer() {
       } else {
         const next = findStops()[index];
         const distance = next.y - from;
-        const length = Math.max(1, (Math.abs(distance) / window.innerHeight) * SECONDS_PER_SCREEN);
+        const length = travelTime(distance);
         elapsed += dt;
         const t = Math.min(1, elapsed / length);
         go(from + distance * (0.5 - Math.cos(Math.PI * t) / 2));
         if (t === 1) {
-          if (!next.hold) return stop(2); // nota terakhir berbunyi sampai habis
+          if (!next.hold) {
+            playSound("land"); // kalau 3D tak hidup, tiada pendaratan yang memulakannya
+            return stop(7.5); // penutup berbunyi sampai habis
+          }
           waiting = next.hold;
         }
       }
@@ -177,9 +192,17 @@ export default function StoryPlayer() {
       if (e.target instanceof Element && e.target.closest(CASE_LINK)) playSound("whoosh");
     };
     const onMotion = () => stop();
+    const onHide = () => {
+      if (document.hidden) stop();
+    };
+    const onNear = () => {
+      if (!reduce.matches) void prepareSound().catch(() => {});
+    };
 
     onScroll();
     document.addEventListener("click", onOpenCase);
+    document.addEventListener("visibilitychange", onHide);
+    starter?.addEventListener("pointerenter", onNear);
     starter?.addEventListener("click", onStart);
     window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("touchstart", onTouch, { passive: true });
@@ -191,6 +214,8 @@ export default function StoryPlayer() {
       if (playing) stopSound();
       playing = false;
       document.removeEventListener("click", onOpenCase);
+      document.removeEventListener("visibilitychange", onHide);
+      starter?.removeEventListener("pointerenter", onNear);
       cancelAnimationFrame(frame);
       void lock?.release().catch(() => {});
       starter?.removeEventListener("click", onStart);

@@ -13,7 +13,7 @@ import {
   Scene,
   WebGLRenderer,
 } from "three";
-import { FPS, loadModel, sharpen, smooth, studio } from "./studio";
+import { FPS, adaptive, loadModel, sharpen, smooth, studio, warm } from "./studio";
 
 // Semua bentuk, gerakan dan kamera datang dari blender/hero.py. Fail ni cuma gerakkan
 // masa animasi ikut scroll, tukar kertas jadi hitam satin, dan tambah cahaya.
@@ -79,8 +79,7 @@ export async function createHeroScene(
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = !small;
   renderer.shadowMap.type = PCFShadowMap;
-  let ratio = Math.min(window.devicePixelRatio, small ? 1.75 : 2);
-  renderer.setPixelRatio(ratio);
+  const adapt = adaptive(renderer, small ? 1.75 : 2);
 
   const scene = new Scene();
   const env = studio(renderer, 0.02);
@@ -193,20 +192,11 @@ export async function createHeroScene(
   const pointer = { x: 0, y: 0 };
   const lean = { x: 0, y: 0 };
   let before = 0;
-  let slow = 0;
 
   const render = (progress: number, time: number) => {
     const dt = Math.min(0.1, Math.max(0, time - before));
     before = time;
-    // Peranti perlahan: turunkan resolusi, bukan kelancaran.
-    if (dt > 0.03 && dt < 0.1) slow++;
-    else slow = Math.max(0, slow - 2);
-    if (slow > 45 && ratio > 1) {
-      ratio = Math.max(1, ratio - 0.35);
-      renderer.setPixelRatio(ratio);
-      renderer.setSize(width, height, false);
-      slow = 0;
-    }
+    adapt(dt);
 
     // Berhenti sedikit sebelum hujung klip, kalau tak mixer ulang dari frame 0.
     mixer.setTime(Math.min(frameAt(progress), 151.9) / FPS);
@@ -254,6 +244,8 @@ export async function createHeroScene(
     camera.setViewOffset(size, size, -x, -y, width, height);
     renderer.render(scene, camera);
   };
+
+  await warm(renderer, scene, camera);
 
   const lost = (e: Event) => {
     e.preventDefault();
