@@ -113,12 +113,16 @@ button:focus-visible {
   letter-spacing: -0.04em;
   line-height: 1;
 }
-.wordmark i {
+.cube {
   display: inline-block;
-  width: 0.2em;
-  height: 0.2em;
-  margin-left: 0.07em;
-  background: currentColor;
+  flex: none;
+  width: 0.330em;
+  height: 0.372em;
+  margin: 0 0 -0.011em 0.055em;
+  fill: currentColor;
+}
+.cube-top {
+  fill: var(--cube-top, currentColor);
 }
 
 /* Nav */
@@ -1409,8 +1413,8 @@ button:focus-visible {
 .contact-meta .wordmark {
   color: var(--white);
 }
-.contact-meta .wordmark i {
-  background: var(--marker);
+.contact {
+  --cube-top: var(--marker);
 }
 
 /* Penutup laman utama */
@@ -1465,14 +1469,7 @@ button:focus-visible {
   letter-spacing: -0.045em;
   line-height: 0.78;
 }
-.outro-name i {
-  display: inline-block;
-  width: 0.19em;
-  height: 0.19em;
-  margin-left: 0.07em;
-  background: var(--marker);
-}
-.flow[data-live]:not([data-landed]) .outro-name i {
+.flow[data-live]:not([data-landed]) .outro-name .cube {
   opacity: 0;
 }
 .outro-meta {

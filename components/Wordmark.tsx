@@ -1,9 +1,11 @@
-// Tanda nama: "Shahr" dengan noktah petak. Warna ikut teks sekeliling.
+import Cube from "./Cube";
+
+// Tanda nama: "Shahr" dengan kiub. Warna ikut teks sekeliling.
 export default function Wordmark() {
   return (
     <span className="wordmark">
       Shahr
-      <i aria-hidden="true" />
+      <Cube />
     </span>
   );
 }

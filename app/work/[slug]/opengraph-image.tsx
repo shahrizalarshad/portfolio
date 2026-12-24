@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { cases } from "@/lib/cases";
+import { cube } from "@/components/Cube";
 import { site } from "@/lib/content";
 
 export const alt = "Case study";
@@ -43,16 +44,10 @@ export default async function CaseOpenGraphImage({
         >
           <div style={{ display: "flex", alignItems: "flex-end", fontSize: 38, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1 }}>
             <span>Shahr</span>
-            <span
-              style={{
-                display: "flex",
-                width: 8,
-                height: 8,
-                background: "#ffe23d",
-                marginLeft: 4,
-                marginBottom: 5,
-              }}
-            />
+            <svg width="15" height="17" viewBox={`0 0 ${cube.width} ${cube.height}`} style={{ marginLeft: 3, marginBottom: 4 }}>
+              <path fill="#ffe23d" d={cube.top} />
+              <path fill="#ffffff" d={cube.sides} />
+            </svg>
           </div>
           <div style={{ fontSize: 22, color: "#9a9a9a" }}>{`${c.kind} · Case study`}</div>
         </div>
