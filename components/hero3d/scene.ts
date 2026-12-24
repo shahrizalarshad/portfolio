@@ -5,18 +5,15 @@ import {
   Group,
   LoopOnce,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   NeutralToneMapping,
   PCFShadowMap,
   PerspectiveCamera,
-  PlaneGeometry,
-  PMREMGenerator,
   PointLight,
   Scene,
   WebGLRenderer,
 } from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { FPS, loadModel, sharpen, smooth, studio } from "./studio";
 
 // Semua bentuk, gerakan dan kamera datang dari blender/hero.py. Fail ni cuma gerakkan
 // masa animasi ikut scroll, tukar kertas jadi hitam satin, dan tambah cahaya.
@@ -28,14 +25,17 @@ export type HeroScene = {
   dispose: () => void;
 };
 
-const FPS = 25;
 // Pasangan [progress scroll, frame Blender]. Frame 78: kepingan terakhir masih di luar.
+// Frame 104 ke 152: blok buka jadi 26 jubin.
+export const HERO_END = 1.75;
 const TIMELINE = [
   [0, 0],
   [0.6, 77],
   [0.74, 80],
   [0.93, 98],
-  [1, 98],
+  [1.06, 104],
+  [1.42, 152],
+  [HERO_END, 152],
 ] as const;
 
 function frameAt(p: number) {
@@ -47,37 +47,6 @@ function frameAt(p: number) {
   return TIMELINE[TIMELINE.length - 1][1];
 }
 
-const smooth = (v: number) => {
-  const t = Math.min(1, Math.max(0, v));
-  return t * t * (3 - 2 * t);
-};
-
-// Lampu studio yang sama dengan render Blender, dijadikan pantulan.
-function studio(renderer: WebGLRenderer) {
-  const room = new Scene();
-  room.background = new Color(0.02, 0.02, 0.02);
-  const plane = new PlaneGeometry(1, 1);
-  const box = (x: number, y: number, z: number, w: number, h: number, power: number) => {
-    const light = new Mesh(plane, new MeshBasicMaterial({ color: new Color(power, power, power) }));
-    light.position.set(x, y, z);
-    light.scale.set(w, h, 1);
-    light.lookAt(0, 0, 0);
-    room.add(light);
-  };
-  box(-7, 11, 9, 8, 8, 7);
-  box(11, 5, -3, 2.5, 11, 12);
-  box(-11, -1, -5, 2.5, 11, 8);
-  box(5, -5, 14, 10, 6, 1.6);
-  const pmrem = new PMREMGenerator(renderer);
-  const target = pmrem.fromScene(room, 0.02);
-  pmrem.dispose();
-  room.traverse((o) => {
-    if (o instanceof Mesh) (o.material as MeshBasicMaterial).dispose();
-  });
-  plane.dispose();
-  return target;
-}
-
 type Piece = {
   mesh: Mesh;
   holder: Group;
@@ -85,6 +54,8 @@ type Piece = {
   rough: number;
   block: { value: number };
   seed: number;
+  ring: number;
+  lit: { value: number };
 };
 
 export async function createHeroScene(
@@ -92,12 +63,19 @@ export async function createHeroScene(
   stage: HTMLElement,
   artA: HTMLElement,
   artB: HTMLElement,
+  artC: HTMLElement,
   onLost: () => void,
 ): Promise<HeroScene> {
-  const gltf = await new GLTFLoader().loadAsync("/3d/hero.glb");
-
   const small = window.matchMedia("(max-width: 1024px)").matches;
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  // Telefon dapat papan 3 x 9, skrin lebar dapat 9 x 3. Dua fail, tapi satu saja dimuat.
+  const tall = window.matchMedia("(max-width: 760px)").matches;
+  const gltf = await loadModel(tall ? "hero-tall" : "hero");
+  const renderer = new WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: "high-performance",
+  });
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = !small;
   renderer.shadowMap.type = PCFShadowMap;
@@ -105,7 +83,7 @@ export async function createHeroScene(
   renderer.setPixelRatio(ratio);
 
   const scene = new Scene();
-  const env = studio(renderer);
+  const env = studio(renderer, 0.02);
   scene.environment = env.texture;
 
   const tilt = new Group();
@@ -147,17 +125,26 @@ export async function createHeroScene(
   const pieces: Piece[] = meshes.map((mesh, i) => {
     const material = (mesh.material as MeshStandardMaterial).clone();
     const block = { value: 0 };
+    const lit = { value: 0 };
+    let node = mesh.parent;
+    while (node && node.userData.ring === undefined) node = node.parent;
+    const ring = Number(mesh.userData.ring ?? node?.userData.ring ?? 0);
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uBlock = block;
+      shader.uniforms.uLit = lit;
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform float uBlock;")
+        .replace("#include <common>", "#include <common>\nuniform float uBlock;\nuniform float uLit;")
         .replace(
           "#include <map_fragment>",
-          "#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.011), uBlock);",
+          "#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.011), uBlock);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.73, 0.03), uLit);",
+        )
+        .replace(
+          "#include <emissivemap_fragment>",
+          "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.26, 0.19, 0.0) * uLit;",
         );
     };
     material.customProgramCacheKey = () => "hero-piece";
-    if (material.map) material.map.anisotropy = 4;
+    sharpen(material.map);
     mesh.material = material;
     mesh.castShadow = mesh.receiveShadow = !small;
     // Morph ubah saiz dengan banyak, jadi jangan buang kepingan ikut kotak asal.
@@ -165,7 +152,7 @@ export async function createHeroScene(
     const holder = new Group();
     mesh.parent?.add(holder);
     holder.add(mesh);
-    return { mesh, holder, material, rough: material.roughness, block, seed: i * 1.7 };
+    return { mesh, holder, material, rough: material.roughness, block, seed: i * 1.7, ring, lit };
   });
 
   const mixer = new AnimationMixer(gltf.scene);
@@ -179,15 +166,16 @@ export async function createHeroScene(
   type Box = { x: number; y: number; size: number };
   let boxA: Box = { x: 0, y: 0, size: 1 };
   let boxB = boxA;
+  let boxC = boxA;
   let width = 1;
   let height = 1;
 
   // Bingkai kamera Blender diletak tepat atas gambar pegun, tapi canvas penuh satu skrin
   // supaya kepingan boleh melepasi tepi bingkai.
-  const measure = (el: HTMLElement): Box => {
+  const measure = (el: HTMLElement, fit = Math.min): Box => {
     const s = stage.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    const size = Math.min(r.width, r.height);
+    const size = fit(r.width, r.height);
     return { x: r.left - s.left + (r.width - size) / 2, y: r.top - s.top + (r.height - size) / 2, size };
   };
 
@@ -196,6 +184,8 @@ export async function createHeroScene(
     height = stage.clientHeight;
     boxA = measure(artA);
     boxB = measure(artB);
+    // Gambar jubin dipotong rapat, jadi bingkai kamera ikut sisi yang panjang.
+    boxC = measure(artC, Math.max);
     renderer.setSize(width, height, false);
   };
   resize();
@@ -218,7 +208,8 @@ export async function createHeroScene(
       slow = 0;
     }
 
-    mixer.setTime(frameAt(progress) / FPS);
+    // Berhenti sedikit sebelum hujung klip, kalau tak mixer ulang dari frame 0.
+    mixer.setTime(Math.min(frameAt(progress), 151.9) / FPS);
 
     let formed = 0;
     for (const p of pieces) {
@@ -227,7 +218,10 @@ export async function createHeroScene(
       const ink = smooth((m - 0.15) / 0.6);
       p.block.value = ink;
       p.material.roughness = p.rough + (0.34 - p.rough) * ink;
-      p.material.envMapIntensity = 1 + ink * 1.5;
+      // Gelombang kuning bermula di teras dan merebak ke jubin paling hujung.
+      const on = smooth((progress - 1.36 - p.ring * 0.045) / 0.07);
+      p.lit.value = on;
+      p.material.envMapIntensity = 1 + ink * 1.5 * (1 - on) - on * 0.45;
       const float = 1 - m;
       p.holder.position.set(
         Math.sin(time * 0.5 + p.seed) * 0.07 * float,
@@ -238,8 +232,9 @@ export async function createHeroScene(
     formed /= pieces.length;
 
     const lock = smooth((progress - 0.8) / 0.12);
+    const open = smooth((progress - 1.08) / 0.3);
     glow.position.copy(core.position);
-    glow.intensity = 1.5 + formed * 22 + lock * 22;
+    glow.intensity = (1.5 + formed * 22 + lock * 22) * (1 - open * 0.75);
     coreMaterial.emissiveIntensity = 0.3 + formed * 1.1;
 
     const ease = 1 - Math.exp(-dt * 4);
@@ -249,9 +244,13 @@ export async function createHeroScene(
     tilt.rotation.set(lean.y * amount * 0.7, lean.x * amount + Math.sin(time * 0.3) * 0.03, 0);
 
     const t = smooth((progress - 0.12) / 0.42);
-    const x = boxA.x + (boxB.x - boxA.x) * t;
-    const y = boxA.y + (boxB.y - boxA.y) * t;
-    const size = boxA.size + (boxB.size - boxA.size) * t;
+    const blend = (k: keyof Box) => {
+      const ab = boxA[k] + (boxB[k] - boxA[k]) * t;
+      return ab + (boxC[k] - ab) * open;
+    };
+    const x = blend("x");
+    const y = blend("y");
+    const size = blend("size");
     camera.setViewOffset(size, size, -x, -y, width, height);
     renderer.render(scene, camera);
   };

@@ -16,13 +16,18 @@ All text, client logos, and case studies live in two files:
 - `lib/content.ts` — site info, headline, clients, projects, services, and about copy
 - `lib/cases.ts` — full case studies rendered at `/work/[slug]`
 
-## 3D Hero
+## 3D Scenes
 
-The homepage hero is modelled and animated in Blender, then played in the browser with `three` as the visitor scrolls.
+Everything 3D is modelled and animated in Blender, then played in the browser with `three` as the visitor scrolls.
 
-- `blender/hero.py` builds the pieces, the movement and the camera. `blender/textures.py` draws the text on the papers, chats and phones.
-- `components/hero3d/` loads `public/3d/hero.glb` after the page has loaded. Visitors who ask for reduced motion, save data or have no WebGL get the Blender stills instead.
-- To rebuild the assets: install `bpy pillow fonttools brotli` for Python 3.13, then run `PYTHON=/path/to/python3.13 blender/build.sh`.
+- `blender/hero.py` builds the hero: loose pieces, the block, then the 26 branch tiles (9 x 3, or 3 x 9 for phones). Played by `components/hero3d/`.
+- `blender/work.py` builds the phone, bouquet and village map for Selected work, and the block in the contact section. Played by `components/flow3d/`, which also flies one yellow cube from object to object.
+- `blender/textures.py` draws the text on papers, screens and the map.
+- To give a new project its own object: add a function to `BUILD` in `blender/work.py` with an empty named `core`, add the name to `blender/build.sh`, and set `art` on the project in `lib/content.ts`.
+- Visitors who ask for reduced motion, save data or have no WebGL get the Blender stills instead.
+- To rebuild the assets: install `bpy pillow fonttools brotli` for Python 3.13, then run `PYTHON=/path/to/python3.13 blender/build.sh` (add `glb` or `stills` to build only those).
+
+"Case study" links use React's `ViewTransition`, so the object grows into the case study page in browsers that support it.
 
 ## Client Documents
 

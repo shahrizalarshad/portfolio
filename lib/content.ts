@@ -40,9 +40,9 @@ export type Project = {
   what: string;
   kind: string;
   slug?: string;
-  image?: string;
-  imageAlt?: string;
   meta?: string[];
+  /** Objek 3D dari blender/work.py: public/3d/<model>.glb dan .webp */
+  art?: { model: string; alt: string };
 };
 
 // Tambah projek baru kat sini: satu blok { title, what, kind } untuk setiap projek.
@@ -52,30 +52,30 @@ export const projects: Project[] = [
     what: "Stock, payroll and accounting in one system for a phone repair business with 26 branches.",
     kind: "ERP system",
     slug: "geekfix-erp",
-    image: "/work/geekfix-erp.jpg",
-    imageAlt:
-      "Monochrome studio flat-lay of smartphone repair components, precision tools, ESD screw tray, and QR stock labels",
     meta: ["26 branches", "~110 staff", "MyInvois ready"],
+    art: {
+      model: "phone",
+      alt: "A phone taken apart into floating layers, with a bright yellow battery in the middle",
+    },
   },
   {
     title: "Ayasha Blooms",
     what: "Orders, payments and profit in one phone-first system that also feeds the brand website, for a two-person flower bouquet business.",
     kind: "Order & ops system",
     slug: "ayasha-blooms",
-    image: "/work/ayasha-blooms.jpg",
-    imageAlt:
-      "Monochrome studio photograph of a handcrafted modular brick flower bouquet wrapped in matte architectural paper",
     meta: ["Phone-first", "EN & BM", "Live brand site"],
+    art: {
+      model: "bouquet",
+      alt: "A bouquet of toy-brick flowers in grey paper, the largest flower with a yellow centre",
+    },
   },
   {
     title: "Simpul",
     what: "Every home on a map, linked to family living away, with phone tools for field teams, for a local representative's office.",
     kind: "Community data platform",
     slug: "simpul",
-    image: "/work/simpul.jpg",
-    imageAlt:
-      "Monochrome top-down photograph of a folded paper village map with white pins on house plots, beside a smartphone and a clipboard",
     meta: ["Map-first", "Works offline", "7 access roles"],
+    art: { model: "map", alt: "An unfolded village map with small houses standing on it and one yellow pin" },
   },
 ];
 

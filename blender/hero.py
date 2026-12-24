@@ -1,8 +1,10 @@
 """Bina adegan 3D hero dalam Blender: 26 kepingan berselerak jadi satu blok keliling teras kuning.
 
     python blender/hero.py glb              -> public/3d/hero.glb
+    python blender/hero.py glb tall         -> public/3d/hero-tall.glb (jubin 3 x 9 untuk telefon)
     python blender/hero.py still scatter    -> /tmp/hero-scatter.png
     python blender/hero.py still block      -> /tmp/hero-block.png
+    python blender/hero.py still tiles      -> /tmp/hero-tiles.png (atau tiles-tall)
 
 Perlu Python 3.13 dengan `pip install bpy pillow fonttools brotli`.
 Setiap kepingan ada shape key "block" yang menukarnya jadi kiub, dan seluruh gerakan
@@ -22,7 +24,8 @@ sys.path.insert(0, HERE)
 import textures  # noqa: E402
 
 ATLAS = "/tmp/hero-atlas.png"
-END = 100  # frame akhir
+END = 152  # frame akhir
+OPEN = 104  # blok mula buka jadi 26 jubin
 HOVER = 78  # kepingan terakhir terapung, teras nampak
 GAP = 1.045
 CORNER, EDGE = 6, 5  # titik outline setiap bucu dan sisi
@@ -182,6 +185,33 @@ def block_q(t):
 KIND_ORDER = ["chat-a", "stock", "phone-a", "invoice", "payroll", "chat-b", "stockcount", "phone-b"]
 
 
+STEP = 1.14  # jarak antara jubin
+THICK = 0.22
+
+
+def tile_slots(tall):
+    """26 tempat jubin keliling teras: 9 x 3, atau 3 x 9 untuk skrin telefon."""
+    cols, rows = (3, 9) if tall else (9, 3)
+    cells = [(c - (cols - 1) / 2, (rows - 1) / 2 - r) for r in range(rows) for c in range(cols)]
+    return [c for c in cells if c != (0, 0)]
+
+
+def match_tiles(pieces, tall):
+    """Kepingan sebelah kiri blok pergi ke jubin sebelah kiri, supaya laluan tak bersilang."""
+    slots = tile_slots(tall)
+    axis = 1 if tall else 0
+    along = lambda i: (BLOCK_Q1 @ pieces[i][3])[2 if tall else 0]
+    across = lambda i: (BLOCK_Q1 @ pieces[i][3])[0 if tall else 2]
+    order = sorted(range(26), key=along)
+    out = [None] * 26
+    for line in sorted({s[axis] for s in slots}):
+        group = sorted((s for s in slots if s[axis] == line), key=lambda s: s[1 - axis])
+        take, order = order[: len(group)], order[len(group) :]
+        for i, slot in zip(sorted(take, key=across), group):
+            out[i] = slot
+    return out
+
+
 def scatter_spots():
     spots = []
     front = [(-2.55, 1.75, 2.2), (2.15, 2.45, 1.7), (2.95, -0.75, 2.4), (-2.75, -1.35, 2.3), (0.55, -2.75, 2.2), (-0.2, 3.35, 1.2), (-0.95, -3.7, 0.9), (4.05, 1.0, 0.6)]
@@ -195,7 +225,7 @@ def scatter_spots():
     return spots
 
 
-def build():
+def build(tall=False):
     s = reset()
     textures.build(ATLAS)
     img = bpy.data.images.load(ATLAS)
@@ -268,6 +298,12 @@ def build():
             ob.scale = (scale,) * 3
             ob.keyframe_insert("scale", frame=f)
 
+    slots = match_tiles(pieces, tall)
+    for (ob, *_), slot in zip(pieces, slots):
+        ob["ring"] = math.hypot(*slot)  # urutan gelombang cahaya dari teras
+    board = Euler((math.radians(62 if tall else 52), 0, math.radians(0 if tall else -5))).to_quaternion()
+    far = 23.6 if tall else 25.2
+
     for f in range(0, END + 1, 2):
         bq = block_q(f / 92)
         for ob, p0, q0, g, sk, i in pieces:
@@ -285,13 +321,26 @@ def build():
                 tq = bq
             swirl = Matrix.Rotation(-1.5 * u, 3, "Y")
             loc = (swirl @ p0).lerp(target, u)
-            key(ob, f, loc, q0.slerp(tq, u))
+            q = q0.slerp(tq, u)
+            sx, sy = slots[i]
+            wait = math.hypot(sx, sy) / 4.2 * 12
+            o = smooth((f - OPEN - wait) / 34)
+            if o > 0:
+                lift = math.sin(math.pi * o) * (0.9 + 0.5 * (i % 3))
+                loc = loc.lerp(board @ Vector((sx * STEP, sy * STEP, lift)), o)
+                q = q.slerp(board, o)
+            ob.scale = (1, 1, 1 + (THICK - 1) * o)
+            ob.keyframe_insert("scale", frame=f)
+            key(ob, f, loc, q)
             sk.value = m
             sk.keyframe_insert("value", frame=f)
         u = smooth(f / 60)
         q = Euler((0.55, 0.0, 0.7)).to_quaternion().slerp(bq, u)
-        key(core, f, Vector((0.1, -1.2, 0.1)).lerp(Vector((0, 0, 0)), u), q, 0.92 + 0.1 * u)
+        o = smooth((f - OPEN) / 40)
+        rest = Vector((0.1, -1.2, 0.1)).lerp(Vector((0, 0, 0)), u)
+        key(core, f, rest.lerp(board @ Vector((0, 0, 0.36)), o), q.slerp(board, o), 0.92 + 0.1 * u - 0.04 * o)
         dist = 23.5 - 8.7 * smooth(f / 62)
+        dist += (far - dist) * smooth((f - OPEN) / 42)
         key(co, f, Vector((0, -dist, 0)), Euler((math.radians(90), 0, 0)).to_quaternion())
         cam_obj = co
     return s, cam_obj
@@ -309,16 +358,17 @@ def softbox(s, name, loc, size, power):
 
 
 def still(which, size):
-    s, _ = build()
-    s.frame_set(0 if which == "scatter" else HOVER)
+    tiles = which.startswith("tiles")
+    s, _ = build(which == "tiles-tall")
+    s.frame_set(0 if which == "scatter" else END if tiles else HOVER)
     # bahan jadi hitam satin bila kepingan dah jadi kiub
-    if which == "block":
+    if which != "scatter":
         for name, rough in (("paper", 0.36), ("chat", 0.36), ("phone", 0.36)):
             m = bpy.data.materials[name]
             p = m.node_tree.nodes["Principled BSDF"]
             for l in list(p.inputs["Base Color"].links):
                 m.node_tree.links.remove(l)
-            p.inputs["Base Color"].default_value = (0.012, 0.012, 0.012, 1)
+            p.inputs["Base Color"].default_value = (1.0, 0.72, 0.045, 1) if tiles else (0.012, 0.012, 0.012, 1)
             p.inputs["Roughness"].default_value = rough
             p.inputs["Coat Weight"].default_value = 0
         glow = bpy.data.materials["core"].node_tree.nodes["Principled BSDF"]
@@ -332,27 +382,34 @@ def still(which, size):
     w.use_nodes = True
     w.node_tree.nodes["Background"].inputs[0].default_value = (0.02, 0.02, 0.02, 1)
     s.render.engine = "CYCLES"
-    s.cycles.samples = 72
+    s.cycles.samples = int(os.environ.get("SAMPLES", 72))
     s.cycles.use_denoising = True
     s.cycles.max_bounces = 5
     s.render.film_transparent = True
     s.render.resolution_x = s.render.resolution_y = size
     s.view_settings.view_transform = "Standard"
     s.render.image_settings.color_mode = "RGBA"
+    if tiles:  # potong kepada papan jubin sahaja
+        s.render.use_border = s.render.use_crop_to_border = True
+        a, b = (0.27, 0.73) if which == "tiles-tall" else (0.0, 1.0)
+        c, d = (0.0, 1.0) if which == "tiles-tall" else (0.3, 0.7)
+        s.render.border_min_x, s.render.border_max_x = a, b
+        s.render.border_min_y, s.render.border_max_y = c, d
     s.render.filepath = f"/tmp/hero-{which}.png"
     bpy.ops.render.render(write_still=True)
 
 
-def glb():
-    build()
+def glb(tall=False):
+    build(tall)
     bpy.ops.export_scene.gltf(
-        filepath=os.path.join(HERE, "../public/3d/hero.glb"),
+        filepath=os.path.join(HERE, f"../public/3d/hero{'-tall' if tall else ''}.glb"),
         export_format="GLB",
         export_cameras=True,
         export_animations=True,
         export_animation_mode="SCENE",
         export_force_sampling=True,
         export_frame_step=4,
+        export_extras=True,
         export_morph=True,
         export_morph_normal=True,
         export_image_format="WEBP",
@@ -363,6 +420,6 @@ def glb():
 
 if __name__ == "__main__":
     if sys.argv[1] == "glb":
-        glb()
+        glb(sys.argv[2:] == ["tall"])
     else:
         still(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 1280)

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import CaseArt from "@/components/CaseArt";
 import CaseShowcase from "@/components/CaseShowcase";
 import Footer from "@/components/Footer";
 import Wordmark from "@/components/Wordmark";
 import { cases } from "@/lib/cases";
-import { site } from "@/lib/content";
+import { projects, site } from "@/lib/content";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -41,6 +42,7 @@ export default async function CasePage({ params }: Props) {
   const { slug } = await params;
   const c = cases.find((x) => x.slug === slug);
   if (!c) notFound();
+  const project = projects.find((p) => p.slug === slug);
 
   return (
     <>
@@ -52,16 +54,19 @@ export default async function CasePage({ params }: Props) {
         <Link href="/" aria-label={`${site.name}, home`}>
           <Wordmark />
         </Link>
-        <Link className="case-back" href="/#work">
+        <Link className="case-back" href={`/#work-${c.slug}`}>
           <span aria-hidden="true">←</span> All work
         </Link>
       </header>
 
       <main id="case-main">
         <section className="case-head wrap">
-          <p className="case-kind">{c.kind}</p>
-          <h1 className="case-title">{c.title}</h1>
-          <p className="case-lead">{c.lead}</p>
+          <div className="case-intro">
+            <p className="case-kind">{c.kind}</p>
+            <h1 className="case-title">{c.title}</h1>
+            <p className="case-lead">{c.lead}</p>
+          </div>
+          {project && <CaseArt project={project} eager />}
           <dl className="case-facts">
             {c.facts.map((f) => (
               <div key={f.label}>
