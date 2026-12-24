@@ -13,7 +13,7 @@ export default function Home() {
         Skip to content
       </a>
 
-      <header className="nav wrap">
+      <header className="nav nav-over wrap">
         <a className="nav-name" href="#top" aria-label={`${site.name}, back to top`}>
           <Wordmark />
         </a>
